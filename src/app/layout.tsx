@@ -5,6 +5,7 @@ import {
   Noto_Serif_Devanagari,
   Noto_Sans_Devanagari,
 } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import "@/styles/globals.css";
 
@@ -58,6 +59,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[var(--color-ivory)] text-[var(--color-charcoal)] antialiased">
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
