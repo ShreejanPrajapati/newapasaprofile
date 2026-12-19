@@ -1,0 +1,92 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { Collaboration, HomepageData } from "@/types/global";
+import { getImageUrl } from "@/sanity/image";
+import { Container } from "../layout/Container";
+import { SectionHeading } from "../shared/SectionHeading";
+
+interface CollaborationSectionProps {
+  homepage?: HomepageData | null;
+  collaborations: Collaboration[];
+}
+
+export function CollaborationSection({
+  homepage,
+  collaborations,
+}: CollaborationSectionProps) {
+  const heading = homepage?.collaborationHeading || "Selected Collaborations";
+  const description =
+    homepage?.collaborationDescription ||
+    "Working alongside cultural institutions, local communities, researchers, and aligned partners to document and sustain Newa heritage.";
+  const ctaHeading =
+    homepage?.ctaHeading || "Collaborate With Newa Pasa";
+  const ctaDescription =
+    homepage?.ctaDescription ||
+    "Interested in co-producing a cultural documentary, heritage walk, or research project?";
+  const ctaButtonText = homepage?.ctaButtonText || "Start a Conversation";
+  const ctaButtonHref = homepage?.ctaButtonHref || "/contact";
+
+  return (
+    <section className="border-t border-[var(--color-border)] py-16 sm:py-20">
+      <Container>
+        <SectionHeading
+          eyebrow="Partnerships"
+          title={heading}
+          description={description}
+          actionLabel="All Collaborations"
+          actionHref="/collaborations"
+        />
+
+        {collaborations.length > 0 && (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {collaborations.slice(0, 3).map((collab) => (
+              <article
+                key={collab._id}
+                className="flex flex-col justify-between border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+              >
+                <div>
+                  {collab.logo?.asset && (
+                    <div className="mb-4 h-12 w-32 relative">
+                      <Image
+                        src={getImageUrl(collab.logo, { width: 256 })}
+                        alt={collab.logo.alt || collab.partnerName}
+                        fill
+                        className="object-contain object-left"
+                      />
+                    </div>
+                  )}
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)]">
+                    {collab.partnerName}
+                  </p>
+                  <h3 className="mt-1 font-editorial text-xl font-semibold text-[var(--color-charcoal)]">
+                    {collab.projectTitle}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
+                    {collab.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-14 flex flex-col items-start justify-between gap-6 border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-8 sm:flex-row sm:items-center sm:p-10">
+          <div className="max-w-xl space-y-2">
+            <h3 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)]">
+              {ctaHeading}
+            </h3>
+            <p className="text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
+              {ctaDescription}
+            </p>
+          </div>
+          <Link
+            href={ctaButtonHref}
+            className="shrink-0 bg-[var(--color-heritage-red)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[var(--color-heritage-red-hover)]"
+          >
+            {ctaButtonText}
+          </Link>
+        </div>
+      </Container>
+    </section>
+  );
+}

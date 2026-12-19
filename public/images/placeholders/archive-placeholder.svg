@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <rect width="1200" height="800" fill="#F3EEE4" />
+  <rect x="48" y="48" width="1104" height="704" stroke="#E2DACD" stroke-width="2" />
+  <path d="M560 360H640V440H560V360Z" stroke="#B08836" stroke-width="2" />
+  <path d="M578 418L600 388L622 418" stroke="#8C2318" stroke-width="2" />
+  <text x="600" y="480" text-anchor="middle" fill="#57534E" font-family="Georgia, serif" font-size="22">Newa Pasa Visual Archive</text>
+  <text x="600" y="510" text-anchor="middle" fill="#78716C" font-family="system-ui, sans-serif" font-size="14" letter-spacing="0.12em">UPLOAD PHOTOGRAPHY IN SANITY STUDIO</text>
+</svg>

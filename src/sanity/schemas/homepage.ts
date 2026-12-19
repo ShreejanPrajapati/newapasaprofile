@@ -1,0 +1,110 @@
+import { defineField, defineType } from "sanity";
+import { HomeIcon } from "@sanity/icons";
+
+export const homepageSchema = defineType({
+  name: "homepage",
+  title: "Homepage",
+  type: "document",
+  icon: HomeIcon,
+  fields: [
+    defineField({
+      name: "heroSubheading",
+      title: "Hero Eyebrow / Tagline",
+      type: "string",
+      initialValue: "Documenting Culture. Connecting Generations.",
+    }),
+    defineField({
+      name: "heroHeading",
+      title: "Hero Heading",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "heroDescription",
+      title: "Hero Description",
+      type: "text",
+      rows: 3,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "heroImage",
+      title: "Hero Documentary Photograph",
+      type: "image",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt Text",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+        defineField({ name: "caption", title: "Caption", type: "string" }),
+        defineField({ name: "credit", title: "Credit", type: "string" }),
+      ],
+    }),
+    defineField({
+      name: "introHeading",
+      title: "Introduction Heading",
+      type: "string",
+    }),
+    defineField({
+      name: "introBody",
+      title: "Newa Pasa Introduction",
+      type: "text",
+      rows: 5,
+    }),
+    defineField({
+      name: "featuredProjects",
+      title: "Featured Documentaries & Projects",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "project" }] }],
+      description: "Manually select projects to highlight on the homepage.",
+    }),
+    defineField({
+      name: "featuredArticles",
+      title: "Featured Cultural Articles",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "article" }] }],
+      description: "Manually select articles to highlight on the homepage.",
+    }),
+    defineField({
+      name: "collaborationHeading",
+      title: "Collaboration Section Heading",
+      type: "string",
+    }),
+    defineField({
+      name: "collaborationDescription",
+      title: "Collaboration Section Description",
+      type: "text",
+      rows: 3,
+    }),
+    defineField({
+      name: "ctaHeading",
+      title: "CTA Heading",
+      type: "string",
+    }),
+    defineField({
+      name: "ctaDescription",
+      title: "CTA Description",
+      type: "text",
+      rows: 2,
+    }),
+    defineField({
+      name: "ctaButtonText",
+      title: "CTA Button Text",
+      type: "string",
+      initialValue: "Start a Collaboration",
+    }),
+    defineField({
+      name: "ctaButtonHref",
+      title: "CTA Button Link",
+      type: "string",
+      initialValue: "/contact",
+    }),
+  ],
+  preview: {
+    prepare() {
+      return { title: "Homepage Configuration" };
+    },
+  },
+});

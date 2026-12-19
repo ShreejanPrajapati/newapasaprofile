@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none" role="img" aria-label="Newa Pasa">
+  <rect x="2" y="8" width="32" height="32" stroke="#8C2318" stroke-width="2" />
+  <path d="M10 30V18L18 26L26 18V30" stroke="#1C1B19" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" />
+  <circle cx="18" cy="14" r="1.75" fill="#B08836" />
+  <text x="46" y="29" fill="#1C1B19" font-family="Georgia, serif" font-size="22" font-weight="600" letter-spacing="0.02em">NEWA PASA</text>
+  <text x="47" y="40" fill="#57534E" font-family="system-ui, sans-serif" font-size="8.5" letter-spacing="0.16em">CULTURAL ARCHIVE</text>
+</svg>
