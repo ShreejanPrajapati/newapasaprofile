@@ -102,8 +102,15 @@ export function CollaborationCard({ collab }: CollaborationCardProps) {
         )}
       </div>
 
-      {collab.externalUrl && (
-        <div className="mt-6 border-t border-[var(--color-border)] pt-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+        <Link
+          href={detailHref}
+          className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
+        >
+          View Details &rarr;
+        </Link>
+
+        {collab.externalUrl && (
           <a
             href={collab.externalUrl}
             target="_blank"
@@ -113,8 +120,8 @@ export function CollaborationCard({ collab }: CollaborationCardProps) {
             <span>Visit Project</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

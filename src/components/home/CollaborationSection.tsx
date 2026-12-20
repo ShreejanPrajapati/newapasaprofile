@@ -69,16 +69,14 @@ export function CollaborationSection({
                   <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
                     {collab.description}
                   </p>
-                  {collab.description.trim().length > 140 && (
-                    <div className="mt-2">
-                      <Link
-                        href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
-                        className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
-                      >
-                        View More &rarr;
-                      </Link>
-                    </div>
-                  )}
+                </div>
+                <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+                  <Link
+                    href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
+                    className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
+                  >
+                    View Details &rarr;
+                  </Link>
                 </div>
               </article>
             ))}
