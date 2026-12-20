@@ -1,20 +1,21 @@
 import Link from "next/link";
-import Image from "next/image";
 import { PlayCircle } from "lucide-react";
 import type { Project } from "@/types/project";
 import { PROJECT_CATEGORY_LABELS } from "@/lib/constants";
 import { getImageUrl } from "@/sanity/image";
-import { formatDate } from "@/lib/utils";
+import { formatDate, getYouTubeThumbnailUrl } from "@/lib/utils";
+import { ProjectThumbnail } from "./ProjectThumbnail";
 
 interface ProjectCardProps {
   project: Project;
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {
-  const imageUrl = getImageUrl(project.coverImage, {
-    width: 900,
-    height: 600,
-  });
+  const youtubeThumb = getYouTubeThumbnailUrl(project.youtubeUrl, "hqdefault");
+  const hasSanityCover = Boolean(project.coverImage?.asset);
+  const imageUrl = hasSanityCover
+    ? getImageUrl(project.coverImage, { width: 900, height: 600 })
+    : youtubeThumb || "/images/placeholders/archive-placeholder.svg";
 
   return (
     <article className="group flex flex-col border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
@@ -22,12 +23,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
         href={`/work/${project.slug}`}
         className="relative aspect-video w-full overflow-hidden bg-[var(--color-ivory-muted)]"
       >
-        <Image
+        <ProjectThumbnail
           src={imageUrl}
+          fallbackSrc={youtubeThumb}
           alt={project.coverImage?.alt || project.title}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         {project.youtubeUrl && (
           <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 bg-[var(--color-charcoal)]/85 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-xs">

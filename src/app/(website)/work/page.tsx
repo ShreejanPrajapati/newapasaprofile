@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPaginatedProjects } from "@/sanity/queries";
+import { getActiveProjectCategories, getPaginatedProjects } from "@/sanity/queries";
 import { PROJECTS_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import { Container } from "@/components/layout/Container";
@@ -26,12 +26,16 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
   const search = resolvedParams.q?.trim() || undefined;
   const currentPage = Math.max(1, Number(resolvedParams.page) || 1);
 
-  const { items: projects, pagination } = await getPaginatedProjects({
-    category,
-    search,
-    page: currentPage,
-    pageSize: PROJECTS_PER_PAGE,
-  });
+  const [{ items: projects, pagination }, availableCategories] =
+    await Promise.all([
+      getPaginatedProjects({
+        category,
+        search,
+        page: currentPage,
+        pageSize: PROJECTS_PER_PAGE,
+      }),
+      getActiveProjectCategories(),
+    ]);
 
   const breadcrumbs = [
     { name: "Home", href: "/" },
@@ -59,6 +63,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
       <ProjectGrid
         projects={projects}
         totalCount={pagination.total}
+        availableCategories={availableCategories}
         activeCategory={category}
         activeQuery={search}
       />

@@ -4,11 +4,12 @@ import { YOUTUBE_PROJECTS } from "@/data/youtubeProjects";
 import { buildPaginationMeta, type PaginatedResult } from "@/lib/pagination";
 import {
   COLLABORATIONS_PER_PAGE,
+  PROJECT_CATEGORIES,
   PROJECTS_PER_PAGE,
   TEAM_PER_PAGE,
 } from "@/lib/constants";
 import type { Article, ArticleListItem } from "@/types/article";
-import type { Project } from "@/types/project";
+import type { Project, ProjectCategory } from "@/types/project";
 import type { Category, Tag } from "@/types/sanity";
 import type {
   AboutPageData,
@@ -421,6 +422,22 @@ export async function getPaginatedProjects(options?: {
   };
 }
 
+export async function getActiveProjectCategories(): Promise<ProjectCategory[]> {
+  const sanityCategories = await sanityFetch<string[]>({
+    query: groq`array::unique(*[_type == "project" && status == "published" && !(_id in path("drafts.**")) && defined(category)].category)`,
+    tags: ["project"],
+  });
+
+  const activeSet = new Set<string>([
+    ...(sanityCategories ?? []),
+    ...YOUTUBE_PROJECTS.map((p) => p.category),
+  ]);
+
+  return PROJECT_CATEGORIES.map((c) => c.value).filter((value) =>
+    activeSet.has(value)
+  );
+}
+
 export async function getTeamMembers(): Promise<TeamMember[]> {
   const result = await sanityFetch<TeamMember[]>({
     query: groq`*[_type == "teamMember" && visible != false] | order(order asc, name asc) {
@@ -493,12 +510,14 @@ const COLLABORATION_PROJECTION = `{
   partnerName,
   partnerType,
   logo ${IMAGE_PROJECTION},
+  featuredImage ${IMAGE_PROJECTION},
   projectTitle,
   "slug": coalesce(slug.current, _id),
   description,
   images[] ${IMAGE_PROJECTION},
   date,
   externalUrl,
+  socialLinks,
   featured
 }`;
 
@@ -553,11 +572,13 @@ export async function getPublishedSlugsForSitemap(): Promise<{
   articles: { slug: string; updatedAt: string }[];
   projects: { slug: string; updatedAt: string }[];
   categories: { slug: string }[];
+  collaborations: { slug: string; updatedAt: string }[];
 }> {
   const result = await sanityFetch<{
     articles: { slug: string; updatedAt: string }[];
     projects: { slug: string; updatedAt: string }[];
     categories: { slug: string }[];
+    collaborations: { slug: string; updatedAt: string }[];
   }>({
     query: groq`{
       "articles": *[_type == "article" && status == "published" && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
@@ -570,12 +591,21 @@ export async function getPublishedSlugsForSitemap(): Promise<{
       },
       "categories": *[_type == "category" && defined(slug.current)] {
         "slug": slug.current
+      },
+      "collaborations": *[_type == "collaboration" && !(_id in path("drafts.**"))] {
+        "slug": coalesce(slug.current, _id),
+        "updatedAt": _updatedAt
       }
     }`,
-    tags: ["article", "project", "category"],
+    tags: ["article", "project", "category", "collaboration"],
   });
 
-  const data = result ?? { articles: [], projects: [], categories: [] };
+  const data = result ?? {
+    articles: [],
+    projects: [],
+    categories: [],
+    collaborations: [],
+  };
   const existingSlugs = new Set(data.projects.map((p) => p.slug));
   const youtubeProjectEntries = YOUTUBE_PROJECTS.filter(
     (p) => !p.seo?.noIndex && !existingSlugs.has(p.slug)

@@ -46,6 +46,16 @@ export const collaborationSchema = defineType({
       ],
     }),
     defineField({
+      name: "featuredImage",
+      title: "Featured Image",
+      type: "image",
+      options: { hotspot: true },
+      fields: [
+        defineField({ name: "alt", title: "Alt Text", type: "string" }),
+        defineField({ name: "caption", title: "Caption", type: "string" }),
+      ],
+    }),
+    defineField({
       name: "projectTitle",
       title: "Project Title",
       type: "string",
@@ -99,6 +109,17 @@ export const collaborationSchema = defineType({
       name: "externalUrl",
       title: "External URL",
       type: "url",
+    }),
+    defineField({
+      name: "socialLinks",
+      title: "Social Media Links",
+      type: "object",
+      fields: [
+        defineField({ name: "instagram", title: "Instagram URL", type: "url" }),
+        defineField({ name: "facebook", title: "Facebook URL", type: "url" }),
+        defineField({ name: "youtube", title: "YouTube URL", type: "url" }),
+        defineField({ name: "twitter", title: "X / Twitter URL", type: "url" }),
+      ],
     }),
     defineField({
       name: "featured",

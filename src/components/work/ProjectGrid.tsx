@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 interface ProjectGridProps {
   projects: Project[];
   totalCount: number;
+  availableCategories: ProjectCategory[];
   activeCategory?: string;
   activeQuery?: string;
 }
@@ -20,6 +21,7 @@ interface ProjectGridProps {
 export function ProjectGrid({
   projects,
   totalCount,
+  availableCategories,
   activeCategory,
   activeQuery = "",
 }: ProjectGridProps) {
@@ -79,7 +81,9 @@ export function ProjectGrid({
           >
             All Work
           </button>
-          {PROJECT_CATEGORIES.map((cat) => (
+          {PROJECT_CATEGORIES.filter((cat) =>
+            availableCategories.includes(cat.value)
+          ).map((cat) => (
             <button
               key={cat.value}
               type="button"

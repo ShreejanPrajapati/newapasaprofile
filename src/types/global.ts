@@ -27,12 +27,14 @@ export interface Collaboration {
   partnerName: string;
   partnerType?: "cultural" | "brand" | "community" | "academic";
   logo?: SanityImage;
+  featuredImage?: SanityImage;
   projectTitle: string;
   slug?: string;
   description: string;
   images?: SanityImage[];
   date?: string;
   externalUrl?: string;
+  socialLinks?: SocialLinksData;
   featured?: boolean;
 }
 

@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "" ? 1 : 0.8,
   }));
 
-  const { articles, projects, categories } =
+  const { articles, projects, categories, collaborations } =
     await getPublishedSlugsForSitemap();
 
   const articleEntries = articles.map((article) => ({
@@ -47,10 +47,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const collaborationEntries = collaborations.map((collab) => ({
+    url: `${SITE_URL}/collaborations/${encodeURIComponent(collab.slug)}`,
+    lastModified: new Date(collab.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   return [
     ...staticRoutes,
     ...articleEntries,
     ...projectEntries,
     ...categoryEntries,
+    ...collaborationEntries,
   ];
 }

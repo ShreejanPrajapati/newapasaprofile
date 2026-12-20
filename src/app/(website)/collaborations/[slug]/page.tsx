@@ -13,6 +13,7 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { ProjectGallery } from "@/components/work/ProjectGallery";
 import { ShareButtons } from "@/components/shared/ShareButtons";
+import { SocialLinks } from "@/components/shared/SocialLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 const PARTNER_TYPE_LABELS: Record<string, string> = {
@@ -43,7 +44,7 @@ export async function generateMetadata({
     title: `${collab.projectTitle} — ${collab.partnerName}`,
     description: collab.description.slice(0, 160),
     pathname: `/collaborations/${collab.slug || collab._id}`,
-    fallbackImage: collab.images?.[0] || collab.logo,
+    fallbackImage: collab.featuredImage || collab.images?.[0] || collab.logo,
   });
 }
 
@@ -65,6 +66,12 @@ export default async function CollaborationDetailPage({
   ];
 
   const shareUrl = `${SITE_URL}${canonicalPath}`;
+  const hasSocialLinks = Boolean(
+    collab.socialLinks &&
+      Object.values(collab.socialLinks).some(
+        (v) => typeof v === "string" && v.trim().length > 0
+      )
+  );
 
   return (
     <Container size="narrow" className="py-8 sm:py-12 lg:py-16">
@@ -105,22 +112,50 @@ export default async function CollaborationDetailPage({
         </h1>
       </header>
 
+      {collab.featuredImage?.asset && (
+        <figure className="mt-8">
+          <div className="relative aspect-[16/9] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory-muted)]">
+            <Image
+              src={getImageUrl(collab.featuredImage, {
+                width: 1400,
+                height: 788,
+              })}
+              alt={collab.featuredImage.alt || collab.projectTitle}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
+          {collab.featuredImage.caption && (
+            <figcaption className="mt-2.5 text-xs text-[var(--color-charcoal-muted)]">
+              {collab.featuredImage.caption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
       <div className="mt-8 space-y-6">
         <p className="whitespace-pre-line text-base leading-relaxed text-[var(--color-charcoal)] sm:text-lg">
           {collab.description}
         </p>
 
-        {collab.externalUrl && (
-          <div>
-            <a
-              href={collab.externalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[var(--color-heritage-red)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[var(--color-heritage-red-hover)]"
-            >
-              <span>Visit Project</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+        {(collab.externalUrl || hasSocialLinks) && (
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            {collab.externalUrl && (
+              <a
+                href={collab.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[var(--color-heritage-red)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[var(--color-heritage-red-hover)]"
+              >
+                <span>Visit Project</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {hasSocialLinks && collab.socialLinks && (
+              <SocialLinks links={collab.socialLinks} />
+            )}
           </div>
         )}
       </div>
