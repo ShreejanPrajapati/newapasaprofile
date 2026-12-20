@@ -59,48 +59,52 @@ export function ProjectGrid({
 
   const selectedCategory = activeCategory || "all";
 
+  const activeCategoryTabs = PROJECT_CATEGORIES.filter((cat) =>
+    availableCategories.includes(cat.value)
+  );
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col gap-4 border-b border-[var(--color-border)] pb-5 sm:pb-6 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-          role="tablist"
-          aria-label="Filter projects by category"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedCategory === "all"}
-            onClick={() => handleCategoryChange("all")}
-            className={cn(
-              "shrink-0 whitespace-nowrap border px-3.5 py-2 text-xs font-medium uppercase tracking-wider transition-colors",
-              selectedCategory === "all"
-                ? "border-[var(--color-heritage-red)] bg-[var(--color-heritage-red)] text-white"
-                : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)]"
-            )}
+        {activeCategoryTabs.length > 0 && (
+          <div
+            className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+            role="tablist"
+            aria-label="Filter projects by category"
           >
-            All Work
-          </button>
-          {PROJECT_CATEGORIES.filter((cat) =>
-            availableCategories.includes(cat.value)
-          ).map((cat) => (
             <button
-              key={cat.value}
               type="button"
               role="tab"
-              aria-selected={selectedCategory === cat.value}
-              onClick={() => handleCategoryChange(cat.value)}
+              aria-selected={selectedCategory === "all"}
+              onClick={() => handleCategoryChange("all")}
               className={cn(
                 "shrink-0 whitespace-nowrap border px-3.5 py-2 text-xs font-medium uppercase tracking-wider transition-colors",
-                selectedCategory === cat.value
+                selectedCategory === "all"
                   ? "border-[var(--color-heritage-red)] bg-[var(--color-heritage-red)] text-white"
                   : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)]"
               )}
             >
-              {cat.label}
+              All Work
             </button>
-          ))}
-        </div>
+            {activeCategoryTabs.map((cat) => (
+              <button
+                key={cat.value}
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === cat.value}
+                onClick={() => handleCategoryChange(cat.value)}
+                className={cn(
+                  "shrink-0 whitespace-nowrap border px-3.5 py-2 text-xs font-medium uppercase tracking-wider transition-colors",
+                  selectedCategory === cat.value
+                    ? "border-[var(--color-heritage-red)] bg-[var(--color-heritage-red)] text-white"
+                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)]"
+                )}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:w-auto lg:justify-end">
           <div className="relative w-full sm:w-72 lg:w-64">

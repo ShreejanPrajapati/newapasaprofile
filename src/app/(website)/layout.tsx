@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getSiteSettings } from "@/sanity/queries";
+import { getActiveProjectCategories, getSiteSettings } from "@/sanity/queries";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -10,17 +10,21 @@ export default async function WebsiteLayout({
 }: {
   children: ReactNode;
 }) {
-  const settings = await getSiteSettings();
+  const [settings, activeWorkCategories] = await Promise.all([
+    getSiteSettings(),
+    getActiveProjectCategories(),
+  ]);
+  const hasWork = activeWorkCategories.length > 0;
   const orgJsonLd = buildOrganizationJsonLd(settings);
 
   return (
     <div className="flex min-h-screen flex-col">
       <JsonLd data={orgJsonLd} />
-      <Header settings={settings} />
+      <Header settings={settings} hasWork={hasWork} />
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} hasWork={hasWork} />
     </div>
   );
 }

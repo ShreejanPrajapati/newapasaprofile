@@ -7,9 +7,12 @@ import { Menu, X } from "lucide-react";
 import { MAIN_NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-export function MobileNavigation() {
+export function MobileNavigation({ hasWork = true }: { hasWork?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const links = hasWork
+    ? MAIN_NAV_LINKS
+    : MAIN_NAV_LINKS.filter((link) => link.href !== "/work");
 
   return (
     <div className="md:hidden">
@@ -31,7 +34,7 @@ export function MobileNavigation() {
         >
           <nav aria-label="Mobile navigation">
             <ul className="flex flex-col divide-y divide-[var(--color-border)]">
-              {MAIN_NAV_LINKS.map((link) => {
+              {links.map((link) => {
                 const isActive =
                   link.href === "/"
                     ? pathname === "/"

@@ -9,9 +9,10 @@ import { MobileNavigation } from "./MobileNavigation";
 
 interface HeaderProps {
   settings?: SiteSettings | null;
+  hasWork?: boolean;
 }
 
-export function Header({ settings }: HeaderProps) {
+export function Header({ settings, hasWork = true }: HeaderProps) {
   const siteName = settings?.siteName || SITE_NAME;
   const tagline = settings?.tagline || SITE_TAGLINE;
   const hasCustomLogo = Boolean(settings?.logo?.asset);
@@ -61,8 +62,8 @@ export function Header({ settings }: HeaderProps) {
             )}
           </Link>
 
-          <Navigation />
-          <MobileNavigation />
+          <Navigation hasWork={hasWork} />
+          <MobileNavigation hasWork={hasWork} />
         </div>
       </Container>
     </header>

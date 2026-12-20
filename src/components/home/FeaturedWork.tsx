@@ -2,13 +2,16 @@ import type { Project } from "@/types/project";
 import { Container } from "../layout/Container";
 import { SectionHeading } from "../shared/SectionHeading";
 import { ProjectCard } from "../work/ProjectCard";
-import { EmptyState } from "../shared/EmptyState";
 
 interface FeaturedWorkProps {
   projects: Project[];
 }
 
 export function FeaturedWork({ projects }: FeaturedWorkProps) {
+  if (projects.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-16 sm:py-20">
       <Container>
@@ -20,21 +23,10 @@ export function FeaturedWork({ projects }: FeaturedWorkProps) {
           actionHref="/work"
         />
 
-        <div className="mt-10">
-          {projects.length === 0 ? (
-            <EmptyState
-              title="No featured projects yet"
-              description="Publish projects in Sanity Studio and select them under Homepage → Featured Projects."
-              actionLabel="Open Studio"
-              actionHref="/studio"
-            />
-          ) : (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.slice(0, 3).map((project) => (
-                <ProjectCard key={project._id} project={project} />
-              ))}
-            </div>
-          )}
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.slice(0, 3).map((project) => (
+            <ProjectCard key={project._id} project={project} />
+          ))}
         </div>
       </Container>
     </section>

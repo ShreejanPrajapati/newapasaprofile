@@ -12,13 +12,17 @@ import { SocialLinks } from "../shared/SocialLinks";
 
 interface FooterProps {
   settings?: SiteSettings | null;
+  hasWork?: boolean;
 }
 
-export function Footer({ settings }: FooterProps) {
+export function Footer({ settings, hasWork = true }: FooterProps) {
   const siteName = settings?.siteName || SITE_NAME;
   const tagline = settings?.tagline || SITE_TAGLINE;
   const statement = settings?.footerDescription || SITE_DESCRIPTION;
   const currentYear = new Date().getFullYear();
+  const navLinks = hasWork
+    ? MAIN_NAV_LINKS
+    : MAIN_NAV_LINKS.filter((link) => link.href !== "/work");
 
   return (
     <footer className="mt-24 border-t border-[var(--color-border)] bg-[var(--color-ivory-muted)]">
@@ -46,7 +50,7 @@ export function Footer({ settings }: FooterProps) {
               Explore
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {MAIN_NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
