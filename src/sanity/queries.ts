@@ -1,5 +1,12 @@
 import { groq } from "next-sanity";
 import { sanityFetch } from "./client";
+import { YOUTUBE_PROJECTS } from "@/data/youtubeProjects";
+import { buildPaginationMeta, type PaginatedResult } from "@/lib/pagination";
+import {
+  COLLABORATIONS_PER_PAGE,
+  PROJECTS_PER_PAGE,
+  TEAM_PER_PAGE,
+} from "@/lib/constants";
 import type { Article, ArticleListItem } from "@/types/article";
 import type { Project } from "@/types/project";
 import type { Category, Tag } from "@/types/sanity";
@@ -292,20 +299,126 @@ export async function getProjects(category?: string): Promise<Project[]> {
     ? `_type == "project" && status == "published" && !(_id in path("drafts.**")) && category == $category`
     : `_type == "project" && status == "published" && !(_id in path("drafts.**"))`;
 
-  const result = await sanityFetch<Project[]>({
-    query: groq`*[${filterClause}] | order(coalesce(projectDate, _createdAt) desc) ${PROJECT_PROJECTION}`,
-    params: category ? { category } : {},
-    tags: ["project"],
+  const result =
+    (await sanityFetch<Project[]>({
+      query: groq`*[${filterClause}] | order(coalesce(projectDate, _createdAt) desc) ${PROJECT_PROJECTION}`,
+      params: category ? { category } : {},
+      tags: ["project"],
+    })) ?? [];
+
+  const existingSlugs = new Set(result.map((p) => p.slug));
+  const existingUrls = new Set(
+    result.map((p) => p.youtubeUrl).filter(Boolean)
+  );
+
+  const youtubeExtras = YOUTUBE_PROJECTS.filter((project) => {
+    if (category && project.category !== category) return false;
+    if (existingSlugs.has(project.slug)) return false;
+    if (project.youtubeUrl && existingUrls.has(project.youtubeUrl)) return false;
+    return true;
   });
-  return result ?? [];
+
+  return [...result, ...youtubeExtras];
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  return sanityFetch<Project>({
+  const project = await sanityFetch<Project>({
     query: groq`*[_type == "project" && slug.current == $slug && status == "published" && !(_id in path("drafts.**"))][0] ${PROJECT_PROJECTION}`,
     params: { slug },
     tags: ["project", `project:${slug}`],
   });
+
+  if (project) {
+    return project;
+  }
+
+  return YOUTUBE_PROJECTS.find((p) => p.slug === slug) ?? null;
+}
+
+export async function getPaginatedProjects(options?: {
+  category?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<Project>> {
+  const pageSize = Math.max(1, options?.pageSize ?? PROJECTS_PER_PAGE);
+  const requestedPage = Math.max(1, options?.page ?? 1);
+  const category = options?.category?.trim() || undefined;
+  const search = options?.search?.trim() || undefined;
+
+  const filters = [
+    '_type == "project"',
+    'status == "published"',
+    '!(_id in path("drafts.**"))',
+  ];
+  const params: Record<string, unknown> = {};
+
+  if (category) {
+    filters.push("category == $category");
+    params.category = category;
+  }
+
+  if (search) {
+    filters.push("(title match $search || summary match $search)");
+    params.search = `*${search}*`;
+  }
+
+  const filterClause = filters.join(" && ");
+  const start = (requestedPage - 1) * pageSize;
+  const end = start + pageSize;
+
+  const sanityResult = await sanityFetch<{
+    items: Project[];
+    total: number;
+    existingKeys: { slug?: string; youtubeUrl?: string }[];
+  }>({
+    query: groq`{
+      "items": *[${filterClause}] | order(coalesce(projectDate, _createdAt) desc) [${start}...${end}] ${PROJECT_PROJECTION},
+      "total": count(*[${filterClause}]),
+      "existingKeys": *[${filterClause}] { "slug": slug.current, youtubeUrl }
+    }`,
+    params,
+    tags: ["project"],
+  });
+
+  const sanityItems = sanityResult?.items ?? [];
+  const sanityTotal = sanityResult?.total ?? 0;
+  const existingSlugs = new Set(
+    (sanityResult?.existingKeys ?? []).map((k) => k.slug).filter(Boolean)
+  );
+  const existingUrls = new Set(
+    (sanityResult?.existingKeys ?? []).map((k) => k.youtubeUrl).filter(Boolean)
+  );
+
+  const searchLower = search?.toLowerCase();
+  const filteredYoutube = YOUTUBE_PROJECTS.filter((project) => {
+    if (category && project.category !== category) return false;
+    if (existingSlugs.has(project.slug)) return false;
+    if (project.youtubeUrl && existingUrls.has(project.youtubeUrl)) return false;
+    if (
+      searchLower &&
+      !project.title.toLowerCase().includes(searchLower) &&
+      !project.summary.toLowerCase().includes(searchLower)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const total = sanityTotal + filteredYoutube.length;
+  const pagination = buildPaginationMeta(total, requestedPage, pageSize);
+
+  const remainingSlots = Math.max(0, pageSize - sanityItems.length);
+  const ytStart = Math.max(0, start - sanityTotal);
+  const ytSlice =
+    remainingSlots > 0
+      ? filteredYoutube.slice(ytStart, ytStart + remainingSlots)
+      : [];
+
+  return {
+    items: [...sanityItems, ...ytSlice],
+    pagination,
+  };
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
@@ -325,23 +438,115 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
   return result ?? [];
 }
 
+export async function getPaginatedTeamMembers(options?: {
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<TeamMember>> {
+  const pageSize = Math.max(1, options?.pageSize ?? TEAM_PER_PAGE);
+  const requestedPage = Math.max(1, options?.page ?? 1);
+  const start = (requestedPage - 1) * pageSize;
+  const end = start + pageSize;
+
+  const result = await sanityFetch<{
+    items: TeamMember[];
+    total: number;
+  }>({
+    query: groq`{
+      "items": *[_type == "teamMember" && visible != false] | order(
+        select(
+          lower(coalesce(role, "")) match "*director*" || lower(coalesce(role, "")) match "*founder*" => 1,
+          lower(coalesce(role, "")) match "*manager*" => 2,
+          lower(coalesce(role, "")) match "*creator*" => 3,
+          lower(coalesce(role, "")) match "*videographer*" => 4,
+          lower(coalesce(role, "")) match "*researcher*" => 5,
+          lower(coalesce(role, "")) match "*graphic*designer*" => 6,
+          7
+        ) asc,
+        coalesce(order, 9999) asc,
+        name asc
+      ) [${start}...${end}] {
+        _id,
+        name,
+        role,
+        bio,
+        image ${IMAGE_PROJECTION},
+        socialLinks,
+        order,
+        visible
+      },
+      "total": count(*[_type == "teamMember" && visible != false])
+    }`,
+    tags: ["teamMember"],
+  });
+
+  const items = result?.items ?? [];
+  const total = result?.total ?? 0;
+
+  return {
+    items,
+    pagination: buildPaginationMeta(total, requestedPage, pageSize),
+  };
+}
+
+const COLLABORATION_PROJECTION = `{
+  _id,
+  partnerName,
+  partnerType,
+  logo ${IMAGE_PROJECTION},
+  projectTitle,
+  "slug": coalesce(slug.current, _id),
+  description,
+  images[] ${IMAGE_PROJECTION},
+  date,
+  externalUrl,
+  featured
+}`;
+
 export async function getCollaborations(): Promise<Collaboration[]> {
   const result = await sanityFetch<Collaboration[]>({
-    query: groq`*[_type == "collaboration"] | order(featured desc, date desc) {
-      _id,
-      partnerName,
-      partnerType,
-      logo ${IMAGE_PROJECTION},
-      projectTitle,
-      description,
-      images[] ${IMAGE_PROJECTION},
-      date,
-      externalUrl,
-      featured
-    }`,
+    query: groq`*[_type == "collaboration"] | order(featured desc, date desc) ${COLLABORATION_PROJECTION}`,
     tags: ["collaboration"],
   });
   return result ?? [];
+}
+
+export async function getPaginatedCollaborations(options?: {
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<Collaboration>> {
+  const pageSize = Math.max(1, options?.pageSize ?? COLLABORATIONS_PER_PAGE);
+  const requestedPage = Math.max(1, options?.page ?? 1);
+  const start = (requestedPage - 1) * pageSize;
+  const end = start + pageSize;
+
+  const result = await sanityFetch<{
+    items: Collaboration[];
+    total: number;
+  }>({
+    query: groq`{
+      "items": *[_type == "collaboration"] | order(featured desc, date desc, _createdAt desc) [${start}...${end}] ${COLLABORATION_PROJECTION},
+      "total": count(*[_type == "collaboration"])
+    }`,
+    tags: ["collaboration"],
+  });
+
+  const items = result?.items ?? [];
+  const total = result?.total ?? 0;
+
+  return {
+    items,
+    pagination: buildPaginationMeta(total, requestedPage, pageSize),
+  };
+}
+
+export async function getCollaborationByIdOrSlug(
+  idOrSlug: string
+): Promise<Collaboration | null> {
+  return sanityFetch<Collaboration>({
+    query: groq`*[_type == "collaboration" && (slug.current == $idOrSlug || _id == $idOrSlug)][0] ${COLLABORATION_PROJECTION}`,
+    params: { idOrSlug },
+    tags: ["collaboration", `collaboration:${idOrSlug}`],
+  });
 }
 
 export async function getPublishedSlugsForSitemap(): Promise<{
@@ -370,5 +575,17 @@ export async function getPublishedSlugsForSitemap(): Promise<{
     tags: ["article", "project", "category"],
   });
 
-  return result ?? { articles: [], projects: [], categories: [] };
+  const data = result ?? { articles: [], projects: [], categories: [] };
+  const existingSlugs = new Set(data.projects.map((p) => p.slug));
+  const youtubeProjectEntries = YOUTUBE_PROJECTS.filter(
+    (p) => !p.seo?.noIndex && !existingSlugs.has(p.slug)
+  ).map((p) => ({
+    slug: p.slug,
+    updatedAt: p._updatedAt,
+  }));
+
+  return {
+    ...data,
+    projects: [...data.projects, ...youtubeProjectEntries],
+  };
 }

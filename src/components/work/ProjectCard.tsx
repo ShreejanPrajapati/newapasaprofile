@@ -20,25 +20,25 @@ export function ProjectCard({ project }: ProjectCardProps) {
     <article className="group flex flex-col border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
       <Link
         href={`/work/${project.slug}`}
-        className="relative aspect-[3/2] w-full overflow-hidden bg-[var(--color-ivory-muted)]"
+        className="relative aspect-video w-full overflow-hidden bg-[var(--color-ivory-muted)]"
       >
         <Image
           src={imageUrl}
           alt={project.coverImage?.alt || project.title}
           fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         {project.youtubeUrl && (
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-[var(--color-charcoal)]/85 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-white">
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 bg-[var(--color-charcoal)]/85 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-xs">
             <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            Film
+            Video
           </span>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
-        <div className="mb-3 flex items-center justify-between gap-2 text-xs uppercase tracking-[0.12em]">
+      <div className="flex flex-1 flex-col p-4 sm:p-6">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.12em] sm:mb-3 sm:text-xs">
           <span className="font-semibold text-[var(--color-heritage-red)]">
             {PROJECT_CATEGORY_LABELS[project.category] || project.category}
           </span>
@@ -52,20 +52,20 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
         </div>
 
-        <h3 className="font-editorial text-xl font-semibold leading-snug text-[var(--color-charcoal)] group-hover:text-[var(--color-heritage-red)]">
+        <h3 className="font-editorial break-words text-lg font-semibold leading-snug text-[var(--color-charcoal)] group-hover:text-[var(--color-heritage-red)] sm:text-xl">
           <Link href={`/work/${project.slug}`}>{project.title}</Link>
         </h3>
 
-        <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
+        <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[var(--color-charcoal-muted)] sm:mt-2.5 sm:line-clamp-3">
           {project.summary}
         </p>
 
-        <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+        <div className="mt-4 border-t border-[var(--color-border)] pt-3.5 sm:mt-5 sm:pt-4">
           <Link
             href={`/work/${project.slug}`}
-            className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
+            className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
           >
-            View Documentation &rarr;
+            {project.youtubeUrl ? "Watch Video" : "View Documentation"} &rarr;
           </Link>
         </div>
       </div>

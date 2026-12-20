@@ -1,7 +1,9 @@
 import type { Article } from "@/types/article";
 import type { SiteSettings } from "@/types/global";
+import type { Project } from "@/types/project";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./constants";
 import { getImageUrl } from "@/sanity/image";
+import { extractYouTubeId } from "./utils";
 
 export interface BreadcrumbItem {
   name: string;
@@ -86,5 +88,36 @@ export function buildArticleJsonLd(article: Article) {
     ...(article.category?.name
       ? { articleSection: article.category.name }
       : {}),
+  };
+}
+
+export function buildVideoJsonLd(project: Project) {
+  const videoId = project.youtubeUrl
+    ? extractYouTubeId(project.youtubeUrl)
+    : null;
+  const pageUrl = project.seo?.canonicalUrl || `${SITE_URL}/work/${project.slug}`;
+  const thumbnailUrl = project.coverImage
+    ? getImageUrl(project.coverImage, { width: 1200, height: 630 })
+    : videoId
+      ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+      : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: project.seo?.metaTitle || project.title,
+    description: project.seo?.metaDescription || project.summary,
+    url: pageUrl,
+    ...(thumbnailUrl ? { thumbnailUrl: [thumbnailUrl] } : {}),
+    uploadDate: project.projectDate || project._createdAt,
+    ...(project.youtubeUrl ? { contentUrl: project.youtubeUrl } : {}),
+    ...(videoId
+      ? { embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}` }
+      : {}),
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
   };
 }

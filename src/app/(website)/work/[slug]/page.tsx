@@ -14,7 +14,7 @@ import { VideoEmbed } from "@/components/work/VideoEmbed";
 import { ProjectGallery } from "@/components/work/ProjectGallery";
 import { ShareButtons } from "@/components/shared/ShareButtons";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildVideoJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/constants";
 
 interface ProjectDetailPageProps {
@@ -62,12 +62,13 @@ export default async function ProjectDetailPage({
     project.seo?.canonicalUrl || `${SITE_URL}/work/${project.slug}`;
 
   return (
-    <Container size="narrow" className="py-12 sm:py-16">
+    <Container size="narrow" className="py-8 sm:py-12 lg:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      {project.youtubeUrl && <JsonLd data={buildVideoJsonLd(project)} />}
       <Breadcrumbs items={breadcrumbs} />
 
-      <header className="space-y-5">
-        <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.14em]">
+      <header className="space-y-4 sm:space-y-5">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-[0.14em] sm:gap-3">
           <span className="font-semibold text-[var(--color-heritage-red)]">
             {PROJECT_CATEGORY_LABELS[project.category] || project.category}
           </span>
@@ -81,18 +82,28 @@ export default async function ProjectDetailPage({
           )}
         </div>
 
-        <h1 className="font-editorial text-3xl font-semibold leading-tight text-[var(--color-charcoal)] sm:text-4xl lg:text-5xl">
+        <h1 className="font-editorial break-words text-2xl font-semibold leading-tight text-[var(--color-charcoal)] sm:text-4xl lg:text-5xl">
           {project.title}
         </h1>
 
-        <p className="font-editorial text-lg leading-relaxed text-[var(--color-charcoal-muted)] sm:text-xl">
+        <p className="font-editorial text-base leading-relaxed text-[var(--color-charcoal-muted)] sm:text-lg lg:text-xl">
           {project.summary}
         </p>
       </header>
 
       {project.youtubeUrl ? (
-        <div className="mt-8">
+        <div className="mt-6 space-y-3 sm:mt-8">
           <VideoEmbed url={project.youtubeUrl} title={project.title} />
+          <div className="flex justify-end">
+            <a
+              href={project.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
+            >
+              Watch on YouTube &rarr;
+            </a>
+          </div>
         </div>
       ) : (
         project.coverImage?.asset && (
@@ -157,7 +168,7 @@ export default async function ProjectDetailPage({
         </aside>
       )}
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)] pt-8">
+      <div className="mt-10 flex flex-col gap-4 border-t border-[var(--color-border)] pt-6 sm:mt-12 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-8">
         <ShareButtons url={shareUrl} title={project.title} />
         <Link
           href="/work"

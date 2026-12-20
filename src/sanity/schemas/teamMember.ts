@@ -17,7 +17,8 @@ export const teamMemberSchema = defineType({
       name: "role",
       title: "Role / Title",
       type: "string",
-      validation: (rule) => rule.required(),
+      description:
+        "Designation (e.g. Director / Founder, Manager, Creator, Videographer, Researcher, Graphic Designer). Leave blank for general Members.",
     }),
     defineField({
       name: "bio",

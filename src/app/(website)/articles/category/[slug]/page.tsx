@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getArticles, getCategories, getTags } from "@/sanity/queries";
-import { ARTICLE_CATEGORIES } from "@/lib/constants";
+import { ARTICLE_CATEGORIES, ARTICLES_PER_PAGE } from "@/lib/constants";
+import { buildPaginationMeta } from "@/lib/pagination";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Pagination } from "@/components/shared/Pagination";
 import { ArticleFilters } from "@/components/articles/ArticleFilters";
 import { ArticleGrid } from "@/components/articles/ArticleGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }
 
 export async function generateMetadata({
@@ -39,13 +42,22 @@ export async function generateMetadata({
   });
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: CategoryPageProps) {
   const { slug } = await params;
-  const [{ articles }, categories, tags] = await Promise.all([
-    getArticles({ categorySlug: slug }),
+  const resolvedSearchParams = await searchParams;
+  const currentPage = Math.max(1, Number(resolvedSearchParams.page) || 1);
+  const offset = (currentPage - 1) * ARTICLES_PER_PAGE;
+
+  const [{ articles, total }, categories, tags] = await Promise.all([
+    getArticles({ categorySlug: slug, limit: ARTICLES_PER_PAGE, offset }),
     getCategories(),
     getTags(),
   ]);
+
+  const pagination = buildPaginationMeta(total, currentPage, ARTICLES_PER_PAGE);
 
   const category =
     categories.find((c) => c.slug === slug) ||
@@ -92,6 +104,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         articles={articles}
         emptyTitle={`No articles in ${category.name} yet`}
         emptyDescription="Publish articles assigned to this category in Sanity Studio to see them here."
+      />
+
+      <Pagination
+        pagination={pagination}
+        basePath={`/articles/category/${slug}`}
+        itemLabel="articles"
       />
     </Container>
   );

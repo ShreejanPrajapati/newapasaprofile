@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   getArticles,
   getCategories,
@@ -8,9 +7,11 @@ import {
   getTags,
 } from "@/sanity/queries";
 import { ARTICLES_PER_PAGE } from "@/lib/constants";
+import { buildPaginationMeta } from "@/lib/pagination";
 import { buildMetadata } from "@/lib/metadata";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Pagination } from "@/components/shared/Pagination";
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { ArticleGrid } from "@/components/articles/ArticleGrid";
 import { ArticleSearch } from "@/components/articles/ArticleSearch";
@@ -56,7 +57,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
     ? articles.filter((a) => a._id !== featuredArticle._id)
     : articles;
 
-  const totalPages = Math.max(1, Math.ceil(total / ARTICLES_PER_PAGE));
+  const pagination = buildPaginationMeta(total, currentPage, ARTICLES_PER_PAGE);
 
   const breadcrumbs = [
     { name: "Home", href: "/" },
@@ -121,32 +122,12 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
         <ArticleGrid articles={gridArticles} />
       </section>
 
-      {totalPages > 1 && (
-        <nav
-          aria-label="Pagination"
-          className="mt-12 flex items-center justify-center gap-3 border-t border-[var(--color-border)] pt-8"
-        >
-          {currentPage > 1 && (
-            <Link
-              href={`/articles?page=${currentPage - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${tagSlug ? `&tag=${encodeURIComponent(tagSlug)}` : ""}`}
-              className="border border-[var(--color-border)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)]"
-            >
-              Previous
-            </Link>
-          )}
-          <span className="text-xs text-[var(--color-charcoal-muted)]">
-            Page {currentPage} of {totalPages}
-          </span>
-          {currentPage < totalPages && (
-            <Link
-              href={`/articles?page=${currentPage + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${tagSlug ? `&tag=${encodeURIComponent(tagSlug)}` : ""}`}
-              className="border border-[var(--color-border)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)]"
-            >
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pagination
+        pagination={pagination}
+        basePath="/articles"
+        queryParams={{ q: search, tag: tagSlug }}
+        itemLabel="articles"
+      />
     </Container>
   );
 }

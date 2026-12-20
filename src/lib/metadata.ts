@@ -57,6 +57,13 @@ export function buildMetadata({
       googleBot: {
         index: !seo?.noIndex,
         follow: !seo?.noFollow,
+        ...(!seo?.noIndex
+          ? {
+              "max-video-preview": -1,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+            }
+          : {}),
       },
     },
     openGraph: {

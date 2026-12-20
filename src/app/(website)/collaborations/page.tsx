@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ExternalLink } from "lucide-react";
-import { getCollaborations } from "@/sanity/queries";
-import { getImageUrl } from "@/sanity/image";
+import { getPaginatedCollaborations } from "@/sanity/queries";
+import { COLLABORATIONS_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
-import { formatDate } from "@/lib/utils";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { CollaborationCard } from "@/components/collaborations/CollaborationCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildMetadata({
@@ -19,15 +18,20 @@ export const metadata: Metadata = buildMetadata({
   pathname: "/collaborations",
 });
 
-const PARTNER_TYPE_LABELS: Record<string, string> = {
-  cultural: "Cultural Organization",
-  brand: "Brand Collaboration",
-  community: "Community Project",
-  academic: "Academic & Research",
-};
+interface CollaborationsPageProps {
+  searchParams: Promise<{ page?: string }>;
+}
 
-export default async function CollaborationsPage() {
-  const collaborations = await getCollaborations();
+export default async function CollaborationsPage({
+  searchParams,
+}: CollaborationsPageProps) {
+  const resolvedParams = await searchParams;
+  const currentPage = Math.max(1, Number(resolvedParams.page) || 1);
+  const { items: collaborations, pagination } =
+    await getPaginatedCollaborations({
+      page: currentPage,
+      pageSize: COLLABORATIONS_PER_PAGE,
+    });
   const breadcrumbs = [
     { name: "Home", href: "/" },
     { name: "Collaborations", href: "/collaborations" },
@@ -60,64 +64,19 @@ export default async function CollaborationsPage() {
           actionHref="/studio"
         />
       ) : (
-        <div className="grid gap-8 md:grid-cols-2">
-          {collaborations.map((collab) => (
-            <article
-              key={collab._id}
-              className="flex flex-col justify-between border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8"
-            >
-              <div>
-                <div className="mb-5 flex items-start justify-between gap-4">
-                  {collab.logo?.asset ? (
-                    <div className="relative h-12 w-36">
-                      <Image
-                        src={getImageUrl(collab.logo, { width: 280 })}
-                        alt={collab.logo.alt || collab.partnerName}
-                        fill
-                        className="object-contain object-left"
-                      />
-                    </div>
-                  ) : (
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)]">
-                      {collab.partnerName}
-                    </span>
-                  )}
-                  {collab.partnerType && (
-                    <span className="border border-[var(--color-border)] px-2.5 py-1 text-[11px] uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-                      {PARTNER_TYPE_LABELS[collab.partnerType] ||
-                        collab.partnerType}
-                    </span>
-                  )}
-                </div>
+        <>
+          <div className="grid gap-8 md:grid-cols-2">
+            {collaborations.map((collab) => (
+              <CollaborationCard key={collab._id} collab={collab} />
+            ))}
+          </div>
 
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal-muted)]">
-                  {collab.partnerName}
-                  {collab.date ? ` · ${formatDate(collab.date)}` : ""}
-                </p>
-                <h2 className="mt-1.5 font-editorial text-2xl font-semibold text-[var(--color-charcoal)]">
-                  {collab.projectTitle}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
-                  {collab.description}
-                </p>
-              </div>
-
-              {collab.externalUrl && (
-                <div className="mt-6 border-t border-[var(--color-border)] pt-4">
-                  <a
-                    href={collab.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
-                  >
-                    <span>Visit Project</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+          <Pagination
+            pagination={pagination}
+            basePath="/collaborations"
+            itemLabel="collaborations"
+          />
+        </>
       )}
 
       <section className="mt-16 border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-8 sm:p-10">

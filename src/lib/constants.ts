@@ -47,3 +47,6 @@ export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
 };
 
 export const ARTICLES_PER_PAGE = 9;
+export const PROJECTS_PER_PAGE = 9;
+export const COLLABORATIONS_PER_PAGE = 6;
+export const TEAM_PER_PAGE = 9;

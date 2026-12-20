@@ -59,11 +59,26 @@ export function CollaborationSection({
                     {collab.partnerName}
                   </p>
                   <h3 className="mt-1 font-editorial text-xl font-semibold text-[var(--color-charcoal)]">
-                    {collab.projectTitle}
+                    <Link
+                      href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
+                      className="transition-colors hover:text-[var(--color-heritage-red)]"
+                    >
+                      {collab.projectTitle}
+                    </Link>
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
+                  <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
                     {collab.description}
                   </p>
+                  {collab.description.trim().length > 140 && (
+                    <div className="mt-2">
+                      <Link
+                        href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
+                        className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
+                      >
+                        View More &rarr;
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </article>
             ))}

@@ -14,7 +14,7 @@ export interface SocialLinksData {
 export interface TeamMember {
   _id: string;
   name: string;
-  role: string;
+  role?: string;
   bio: string;
   image?: SanityImage;
   socialLinks?: SocialLinksData;
@@ -28,6 +28,7 @@ export interface Collaboration {
   partnerType?: "cultural" | "brand" | "community" | "academic";
   logo?: SanityImage;
   projectTitle: string;
+  slug?: string;
   description: string;
   images?: SanityImage[];
   date?: string;

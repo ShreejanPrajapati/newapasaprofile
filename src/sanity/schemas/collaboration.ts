@@ -1,5 +1,10 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { EarthGlobeIcon } from "@sanity/icons";
+import { CollaborationDescriptionInput } from "../components/CollaborationDescriptionInput";
+import {
+  COLLABORATION_DESCRIPTION_MAX_LENGTH,
+  validateCollaborationDescription,
+} from "@/lib/collaborations";
 
 export const collaborationSchema = defineType({
   name: "collaboration",
@@ -47,11 +52,28 @@ export const collaborationSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "slug",
+      title: "URL Slug",
+      type: "slug",
+      options: { source: "projectTitle", maxLength: 96 },
+      description: "Optional custom URL slug for the collaboration detail page.",
+    }),
+    defineField({
       name: "description",
       title: "Description",
       type: "text",
       rows: 4,
-      validation: (rule) => rule.required(),
+      components: {
+        input: CollaborationDescriptionInput,
+      },
+      validation: (rule) =>
+        rule
+          .required()
+          .max(COLLABORATION_DESCRIPTION_MAX_LENGTH)
+          .custom((value) => {
+            const result = validateCollaborationDescription(value);
+            return result.valid ? true : result.message || "Invalid description.";
+          }),
     }),
     defineField({
       name: "images",
