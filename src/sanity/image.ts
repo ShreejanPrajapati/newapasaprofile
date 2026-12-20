@@ -10,6 +10,10 @@ export function urlFor(source?: SanityImage | null) {
   if (!builder || !source?.asset) {
     return null;
   }
+  const assetId = source.asset._id || "";
+  if (assetId && !assetId.startsWith("image-")) {
+    return null;
+  }
   return builder.image(source);
 }
 
