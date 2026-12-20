@@ -3,6 +3,7 @@ import {
   CogIcon,
   DocumentTextIcon,
   EarthGlobeIcon,
+  EnvelopeIcon,
   HashIcon,
   HomeIcon,
   ImageIcon,
@@ -71,6 +72,10 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("collaboration")
         .title("Collaborations")
         .icon(EarthGlobeIcon),
+
+      S.documentTypeListItem("contactInquiry")
+        .title("Contact Inquiries")
+        .icon(EnvelopeIcon),
 
       S.documentTypeListItem("category")
         .title("Categories")
@@ -151,6 +156,7 @@ export const structure: StructureResolver = (S) =>
             "project",
             "teamMember",
             "collaboration",
+            "contactInquiry",
             "category",
             "tag",
           ].includes(listItem.getId() || "")
