@@ -7,6 +7,7 @@ import { ExternalLink } from "lucide-react";
 import type { Collaboration } from "@/types/global";
 import { getImageUrl } from "@/sanity/image";
 import { formatDate } from "@/lib/utils";
+import { resolveCollaborationExternalLink } from "@/lib/collaborations";
 
 const PARTNER_TYPE_LABELS: Record<string, string> = {
   cultural: "Cultural Organization",
@@ -43,10 +44,15 @@ export function CollaborationCard({ collab }: CollaborationCardProps) {
   }, [collab.description]);
 
   const detailHref = `/collaborations/${encodeURIComponent(collab.slug || collab._id)}`;
+  const hasDetailContent =
+    hasOverflow ||
+    Boolean(collab.featuredImage?.asset) ||
+    Boolean(collab.images && collab.images.length > 0);
+  const externalLink = resolveCollaborationExternalLink(collab);
 
   return (
-    <article className="flex h-full flex-col justify-between border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
-      <div>
+    <article className="flex h-full flex-col border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+      <div className="flex-1">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           {collab.logo?.asset ? (
             <div className="relative h-12 w-36 shrink-0">
@@ -75,12 +81,25 @@ export function CollaborationCard({ collab }: CollaborationCardProps) {
         </p>
 
         <h2 className="mt-1.5 font-editorial text-2xl font-semibold text-[var(--color-charcoal)]">
-          <Link
-            href={detailHref}
-            className="transition-colors hover:text-[var(--color-heritage-red)]"
-          >
-            {collab.projectTitle}
-          </Link>
+          {hasDetailContent ? (
+            <Link
+              href={detailHref}
+              className="transition-colors hover:text-[var(--color-heritage-red)]"
+            >
+              {collab.projectTitle}
+            </Link>
+          ) : externalLink ? (
+            <a
+              href={externalLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--color-heritage-red)]"
+            >
+              {collab.projectTitle}
+            </a>
+          ) : (
+            collab.projectTitle
+          )}
         </h2>
 
         <p
@@ -89,39 +108,34 @@ export function CollaborationCard({ collab }: CollaborationCardProps) {
         >
           {collab.description}
         </p>
+      </div>
 
-        {hasOverflow && (
-          <div className="mt-2">
+      {(externalLink || hasDetailContent) && (
+        <div className="mt-6 flex min-h-[2.5rem] flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+          {externalLink ? (
+            <a
+              href={externalLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
+            >
+              <span>{externalLink.label}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : (
+            <span />
+          )}
+
+          {hasDetailContent && (
             <Link
               href={detailHref}
-              className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] transition-colors hover:underline"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
             >
               View More &rarr;
             </Link>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
-        <Link
-          href={detailHref}
-          className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-charcoal)] transition-colors hover:text-[var(--color-heritage-red)]"
-        >
-          View Details &rarr;
-        </Link>
-
-        {collab.externalUrl && (
-          <a
-            href={collab.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
-          >
-            <span>Visit Project</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </article>
   );
 }
