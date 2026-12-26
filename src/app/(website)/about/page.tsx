@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAboutPage();
@@ -28,9 +28,12 @@ export default async function AboutPage() {
     { name: "About", href: "/about" },
   ];
 
+  const customJsonLd = parseStructuredData(about?.seo?.structuredData);
+
   return (
     <Container className="py-12 sm:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      {customJsonLd && <JsonLd data={customJsonLd} />}
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="max-w-3xl space-y-4 border-b border-[var(--color-border)] pb-10">

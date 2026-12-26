@@ -25,6 +25,14 @@ export function resolveIsIndexable(
   return true;
 }
 
+export function resolveIsFollowable(
+  seo?: Pick<SeoFields, "isFollowable" | "noFollow"> | null
+): boolean {
+  if (seo?.isFollowable === false) return false;
+  if (seo?.noFollow === true) return false;
+  return true;
+}
+
 export function buildMetadata({
   title,
   description,
@@ -36,7 +44,7 @@ export function buildMetadata({
   publishedTime,
   modifiedTime,
 }: BuildMetadataParams): Metadata {
-  const effectiveTitle = seo?.metaTitle || title;
+  const effectiveTitle = seo?.metaTitle || title || SITE_NAME;
   const effectiveDescription =
     seo?.metaDescription || description || SITE_DESCRIPTION;
 
@@ -58,11 +66,15 @@ export function buildMetadata({
     `${SITE_URL}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 
   const indexable = resolveIsIndexable(isIndexable, seo);
-  const followable = indexable ? !seo?.noFollow : false;
+  const followable = resolveIsFollowable(seo);
+  const keywords = seo?.keywords?.map((k) => k.trim()).filter(Boolean);
+  const twitterCard =
+    seo?.twitterCard === "summary" ? "summary" : "summary_large_image";
 
   return {
     title: effectiveTitle,
     description: effectiveDescription,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
     alternates: {
       canonical: canonicalUrl,
     },
@@ -103,7 +115,7 @@ export function buildMetadata({
         : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: twitterCard,
       title: ogTitle,
       description: ogDescription,
       ...(twitterImageUrl ? { images: [twitterImageUrl] } : {}),

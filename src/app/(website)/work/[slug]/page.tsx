@@ -14,7 +14,11 @@ import { VideoEmbed } from "@/components/work/VideoEmbed";
 import { ProjectGallery } from "@/components/work/ProjectGallery";
 import { ShareButtons } from "@/components/shared/ShareButtons";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd, buildVideoJsonLd } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildVideoJsonLd,
+  parseStructuredData,
+} from "@/lib/seo";
 import { SITE_URL } from "@/lib/constants";
 
 interface ProjectDetailPageProps {
@@ -61,10 +65,13 @@ export default async function ProjectDetailPage({
   const shareUrl =
     project.seo?.canonicalUrl || `${SITE_URL}/work/${project.slug}`;
 
+  const customJsonLd = parseStructuredData(project.seo?.structuredData);
+
   return (
     <Container size="narrow" className="py-8 sm:py-12 lg:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       {project.youtubeUrl && <JsonLd data={buildVideoJsonLd(project)} />}
+      {customJsonLd && <JsonLd data={customJsonLd} />}
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="space-y-4 sm:space-y-5">

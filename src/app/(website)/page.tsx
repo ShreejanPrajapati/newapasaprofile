@@ -15,6 +15,8 @@ import { LatestArticles } from "@/components/home/LatestArticles";
 import { CollaborationSection } from "@/components/home/CollaborationSection";
 import { Container } from "@/components/layout/Container";
 import { SocialLinks } from "@/components/shared/SocialLinks";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { parseStructuredData } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, homepage] = await Promise.all([
@@ -59,8 +61,11 @@ export default async function HomePage() {
       ? collaborations.filter((c) => c.featured)
       : collaborations;
 
+  const customJsonLd = parseStructuredData(homepage?.seo?.structuredData);
+
   return (
     <>
+      {customJsonLd && <JsonLd data={customJsonLd} />}
       <Hero data={homepage} />
       <Introduction data={homepage} />
       <FeaturedWork projects={featuredProjects} />

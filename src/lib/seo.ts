@@ -121,3 +121,21 @@ export function buildVideoJsonLd(project: Project) {
     },
   };
 }
+
+export function parseStructuredData(
+  raw?: string | null
+): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "string" || !raw.trim()) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "object" && parsed !== null) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

@@ -3,7 +3,7 @@ import { SeoPreviewInput } from "../../components/SeoPreviewInput";
 
 export const seoObject = defineType({
   name: "seo",
-  title: "SEO & Social Metadata",
+  title: "SEO Settings",
   type: "object",
   options: {
     collapsible: true,
@@ -19,14 +19,22 @@ export const seoObject = defineType({
       type: "boolean",
       initialValue: true,
       description:
-        "When turned off, outputs `noindex, nofollow` and excludes this page from sitemap.xml.",
+        "When turned off, outputs `noindex` and excludes this page from sitemap.xml.",
+    }),
+    defineField({
+      name: "isFollowable",
+      title: "Allow search engines to follow links",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When turned off, outputs `nofollow` so search engines do not follow links on this page.",
     }),
     defineField({
       name: "metaTitle",
       title: "SEO Meta Title",
       type: "string",
       description:
-        "Recommended: 50–60 characters. Falls back to the document title if left empty.",
+        "Recommended: 50–60 characters. Falls back to the page title if left empty.",
     }),
     defineField({
       name: "metaDescription",
@@ -34,20 +42,33 @@ export const seoObject = defineType({
       type: "text",
       rows: 3,
       description:
-        "Recommended: 140–160 characters. Falls back to the excerpt/summary if left empty.",
+        "Recommended: 150–160 characters. Falls back to the excerpt/summary if left empty.",
     }),
     defineField({
       name: "canonicalUrl",
       title: "Canonical URL",
       type: "url",
       description:
-        "Optional custom canonical URL. Defaults to the generated Newa Pasa URL.",
+        "Optional absolute canonical URL (https://...). Defaults to the generated page URL.",
+      validation: (rule) =>
+        rule.uri({
+          scheme: ["http", "https"],
+          allowRelative: false,
+        }),
     }),
     defineField({
       name: "focusKeyword",
       title: "Focus Keyword",
       type: "string",
       description: "Primary topic or keyword for editorial reference.",
+    }),
+    defineField({
+      name: "keywords",
+      title: "Meta Keywords",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { layout: "tags" },
+      description: "Optional keywords associated with this page.",
     }),
     defineField({
       name: "ogTitle",
@@ -78,6 +99,19 @@ export const seoObject = defineType({
       ],
     }),
     defineField({
+      name: "twitterCard",
+      title: "Twitter / X Card Type",
+      type: "string",
+      options: {
+        list: [
+          { title: "Summary Large Image", value: "summary_large_image" },
+          { title: "Summary", value: "summary" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "summary_large_image",
+    }),
+    defineField({
       name: "twitterImage",
       title: "Twitter / X Card Image",
       type: "image",
@@ -92,6 +126,27 @@ export const seoObject = defineType({
       ],
     }),
     defineField({
+      name: "structuredData",
+      title: "Custom Structured Data (JSON-LD)",
+      type: "text",
+      rows: 6,
+      description:
+        "Optional valid JSON-LD object injected into <script type=\"application/ld+json\">.",
+      validation: (rule) =>
+        rule.custom((value) => {
+          if (!value || !value.trim()) return true;
+          try {
+            const parsed = JSON.parse(value);
+            if (typeof parsed !== "object" || parsed === null) {
+              return "Structured Data must be a valid JSON object or array.";
+            }
+            return true;
+          } catch {
+            return "Invalid JSON syntax in Structured Data.";
+          }
+        }),
+    }),
+    defineField({
       name: "noIndex",
       title: "Robots: No Index (Legacy)",
       type: "boolean",
@@ -101,9 +156,10 @@ export const seoObject = defineType({
     }),
     defineField({
       name: "noFollow",
-      title: "Robots: No Follow",
+      title: "Robots: No Follow (Legacy)",
       type: "boolean",
       initialValue: false,
+      hidden: true,
       description: "Prevent search engines from following links on this page.",
     }),
   ],

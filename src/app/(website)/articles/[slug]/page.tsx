@@ -5,7 +5,11 @@ import { ExternalLink } from "lucide-react";
 import { getArticleBySlug, getRelatedArticles } from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
 import { calculateReadingTime } from "@/lib/readingTime";
-import { buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  parseStructuredData,
+} from "@/lib/seo";
 import { SITE_URL } from "@/lib/constants";
 import { Container } from "@/components/layout/Container";
 import { ArticleHeader } from "@/components/articles/ArticleHeader";
@@ -75,10 +79,13 @@ export default async function ArticleDetailPage({
     { name: article.title, href: `/articles/${article.slug}` },
   ];
 
+  const customJsonLd = parseStructuredData(article.seo?.structuredData);
+
   return (
     <Container className="py-12 sm:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <JsonLd data={buildArticleJsonLd(article)} />
+      {customJsonLd && <JsonLd data={customJsonLd} />}
 
       <article className="mx-auto max-w-4xl">
         <ArticleHeader

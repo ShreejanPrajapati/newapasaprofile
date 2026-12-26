@@ -11,7 +11,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { Pagination } from "@/components/shared/Pagination";
 import { ProjectGrid } from "@/components/work/ProjectGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -36,7 +36,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
   const search = resolvedParams.q?.trim() || undefined;
   const currentPage = Math.max(1, Number(resolvedParams.page) || 1);
 
-  const [{ items: projects, pagination }, availableCategories] =
+  const [{ items: projects, pagination }, availableCategories, settings] =
     await Promise.all([
       getPaginatedProjects({
         category,
@@ -45,6 +45,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
         pageSize: PROJECTS_PER_PAGE,
       }),
       getActiveProjectCategories(),
+      getSiteSettings(),
     ]);
 
   const breadcrumbs = [
@@ -52,9 +53,12 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
     { name: "Our Work", href: "/work" },
   ];
 
+  const customJsonLd = parseStructuredData(settings?.pageSeo?.workSeo?.structuredData);
+
   return (
     <Container className="py-8 sm:py-12 lg:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      {customJsonLd && <JsonLd data={customJsonLd} />}
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="mb-6 max-w-3xl space-y-2.5 sm:mb-10 sm:space-y-3">

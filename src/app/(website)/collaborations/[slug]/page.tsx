@@ -6,7 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { getCollaborationByIdOrSlug } from "@/sanity/queries";
 import { getImageUrl } from "@/sanity/image";
 import { buildMetadata } from "@/lib/metadata";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 import { resolveCollaborationExternalLink } from "@/lib/collaborations";
 import { SITE_URL } from "@/lib/constants";
@@ -77,9 +77,12 @@ export default async function CollaborationDetailPage({
       )
   );
 
+  const customJsonLd = parseStructuredData(collab.seo?.structuredData);
+
   return (
     <Container size="narrow" className="py-8 sm:py-12 lg:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      {customJsonLd && <JsonLd data={customJsonLd} />}
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="space-y-5 border-b border-[var(--color-border)] pb-8">

@@ -39,14 +39,18 @@ export interface SanityImage {
 
 export interface SeoFields {
   isIndexable?: boolean;
+  isFollowable?: boolean;
   metaTitle?: string;
   metaDescription?: string;
   canonicalUrl?: string;
   focusKeyword?: string;
+  keywords?: string[];
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: SanityImage;
+  twitterCard?: "summary_large_image" | "summary";
   twitterImage?: SanityImage;
+  structuredData?: string;
   noIndex?: boolean;
   noFollow?: boolean;
 }

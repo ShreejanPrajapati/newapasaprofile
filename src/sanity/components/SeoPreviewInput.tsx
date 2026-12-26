@@ -4,7 +4,7 @@ import React from "react";
 import { ObjectInputProps, useFormValue } from "sanity";
 import { Card, Stack, Text, Box, Flex, Badge } from "@sanity/ui";
 
-import { resolveIsIndexable } from "@/lib/metadata";
+import { resolveIsFollowable, resolveIsIndexable } from "@/lib/metadata";
 
 export function SeoPreviewInput(props: ObjectInputProps) {
   const docTitle = (useFormValue(["title"]) as string) || "";
@@ -24,6 +24,7 @@ export function SeoPreviewInput(props: ObjectInputProps) {
 
   const seoValue = (props.value || {}) as {
     isIndexable?: boolean;
+    isFollowable?: boolean;
     metaTitle?: string;
     metaDescription?: string;
     canonicalUrl?: string;
@@ -33,6 +34,7 @@ export function SeoPreviewInput(props: ObjectInputProps) {
     noFollow?: boolean;
   };
   const isIndexable = resolveIsIndexable(undefined, seoValue);
+  const isFollowable = resolveIsFollowable(seoValue);
 
   const slug = docSlugObj?.current || "your-slug";
   const generatedUrlByType: Record<string, string> = {
@@ -99,7 +101,8 @@ export function SeoPreviewInput(props: ObjectInputProps) {
                 Description: {descLen}/160 rec.
               </Badge>
               <Badge tone={isIndexable ? "positive" : "critical"}>
-                {isIndexable ? "indexable" : "noindex, nofollow"}
+                {isIndexable ? "index" : "noindex"},{" "}
+                {isFollowable ? "follow" : "nofollow"}
               </Badge>
             </Flex>
           </Flex>
