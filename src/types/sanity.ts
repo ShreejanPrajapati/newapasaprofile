@@ -60,6 +60,7 @@ export interface Category {
   description?: string;
   image?: SanityImage;
   isIndexable?: boolean;
+  seo?: SeoFields;
 }
 
 export interface Tag {

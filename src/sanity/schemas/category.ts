@@ -44,8 +44,14 @@ export const categorySchema = defineType({
       title: "Allow search engines to index this page",
       type: "boolean",
       initialValue: true,
+      hidden: true,
       description:
-        "When turned off, outputs `noindex, nofollow` and excludes this category page from sitemap.xml.",
+        "Legacy toggle. Use SEO & Social Metadata below for full SEO controls.",
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO & Social Metadata",
+      type: "seo",
     }),
   ],
 });

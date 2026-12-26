@@ -31,6 +31,12 @@ const IMAGE_PROJECTION = `{
   }
 }`;
 
+const SEO_PROJECTION = `{
+  ...,
+  ogImage ${IMAGE_PROJECTION},
+  twitterImage ${IMAGE_PROJECTION}
+}`;
+
 const ARTICLE_LIST_PROJECTION = `{
   _id,
   title,
@@ -95,7 +101,14 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
       defaultSeoTitle,
       defaultSeoDescription,
       defaultOgImage ${IMAGE_PROJECTION},
-      pageIndexing
+      pageIndexing,
+      pageSeo {
+        workSeo ${SEO_PROJECTION},
+        articlesSeo ${SEO_PROJECTION},
+        collaborationsSeo ${SEO_PROJECTION},
+        teamSeo ${SEO_PROJECTION},
+        contactSeo ${SEO_PROJECTION}
+      }
     }`,
     tags: ["siteSettings"],
   });
@@ -118,7 +131,8 @@ export async function getHomepage(): Promise<HomepageData | null> {
       ctaDescription,
       ctaButtonText,
       ctaButtonHref,
-      isIndexable
+      isIndexable,
+      seo ${SEO_PROJECTION}
     }`,
     tags: ["homepage", "article", "project"],
   });
@@ -136,7 +150,8 @@ export async function getAboutPage(): Promise<AboutPageData | null> {
       whatWeDo,
       approach,
       values,
-      isIndexable
+      isIndexable,
+      seo ${SEO_PROJECTION}
     }`,
     tags: ["aboutPage"],
   });
@@ -280,7 +295,8 @@ export async function getCategories(): Promise<Category[]> {
       "slug": slug.current,
       description,
       image ${IMAGE_PROJECTION},
-      isIndexable
+      isIndexable,
+      seo ${SEO_PROJECTION}
     }`,
     tags: ["category"],
   });
@@ -590,8 +606,17 @@ export async function getPublishedSlugsForSitemap(): Promise<{
     categories: { slug: string }[];
     collaborations: { slug: string; updatedAt: string }[];
     homepageIndexable?: boolean;
+    homepageSeoIndexable?: boolean;
     aboutIndexable?: boolean;
+    aboutSeoIndexable?: boolean;
     pageIndexing?: {
+      workIndexable?: boolean;
+      articlesIndexable?: boolean;
+      collaborationsIndexable?: boolean;
+      teamIndexable?: boolean;
+      contactIndexable?: boolean;
+    };
+    pageSeo?: {
       workIndexable?: boolean;
       articlesIndexable?: boolean;
       collaborationsIndexable?: boolean;
@@ -608,7 +633,7 @@ export async function getPublishedSlugsForSitemap(): Promise<{
         "slug": slug.current,
         "updatedAt": _updatedAt
       },
-      "categories": *[_type == "category" && isIndexable != false && defined(slug.current)] {
+      "categories": *[_type == "category" && isIndexable != false && seo.isIndexable != false && seo.noIndex != true && defined(slug.current)] {
         "slug": slug.current
       },
       "collaborations": *[_type == "collaboration" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**"))] {
@@ -616,8 +641,17 @@ export async function getPublishedSlugsForSitemap(): Promise<{
         "updatedAt": _updatedAt
       },
       "homepageIndexable": *[_type == "homepage"][0].isIndexable,
+      "homepageSeoIndexable": *[_type == "homepage"][0].seo.isIndexable,
       "aboutIndexable": *[_type == "aboutPage"][0].isIndexable,
-      "pageIndexing": *[_type == "siteSettings"][0].pageIndexing
+      "aboutSeoIndexable": *[_type == "aboutPage"][0].seo.isIndexable,
+      "pageIndexing": *[_type == "siteSettings"][0].pageIndexing,
+      "pageSeo": *[_type == "siteSettings"][0].pageSeo {
+        "workIndexable": coalesce(workSeo.isIndexable, true) && workSeo.noIndex != true,
+        "articlesIndexable": coalesce(articlesSeo.isIndexable, true) && articlesSeo.noIndex != true,
+        "collaborationsIndexable": coalesce(collaborationsSeo.isIndexable, true) && collaborationsSeo.noIndex != true,
+        "teamIndexable": coalesce(teamSeo.isIndexable, true) && teamSeo.noIndex != true,
+        "contactIndexable": coalesce(contactSeo.isIndexable, true) && contactSeo.noIndex != true
+      }
     }`,
     tags: [
       "article",
@@ -631,17 +665,34 @@ export async function getPublishedSlugsForSitemap(): Promise<{
   });
 
   const excludedStaticRoutes: string[] = [];
-  if (result?.homepageIndexable === false) excludedStaticRoutes.push("");
-  if (result?.aboutIndexable === false) excludedStaticRoutes.push("/about");
-  if (result?.pageIndexing?.workIndexable === false)
+  if (result?.homepageIndexable === false || result?.homepageSeoIndexable === false)
+    excludedStaticRoutes.push("");
+  if (result?.aboutIndexable === false || result?.aboutSeoIndexable === false)
+    excludedStaticRoutes.push("/about");
+  if (
+    result?.pageIndexing?.workIndexable === false ||
+    result?.pageSeo?.workIndexable === false
+  )
     excludedStaticRoutes.push("/work");
-  if (result?.pageIndexing?.articlesIndexable === false)
+  if (
+    result?.pageIndexing?.articlesIndexable === false ||
+    result?.pageSeo?.articlesIndexable === false
+  )
     excludedStaticRoutes.push("/articles");
-  if (result?.pageIndexing?.collaborationsIndexable === false)
+  if (
+    result?.pageIndexing?.collaborationsIndexable === false ||
+    result?.pageSeo?.collaborationsIndexable === false
+  )
     excludedStaticRoutes.push("/collaborations");
-  if (result?.pageIndexing?.teamIndexable === false)
+  if (
+    result?.pageIndexing?.teamIndexable === false ||
+    result?.pageSeo?.teamIndexable === false
+  )
     excludedStaticRoutes.push("/team");
-  if (result?.pageIndexing?.contactIndexable === false)
+  if (
+    result?.pageIndexing?.contactIndexable === false ||
+    result?.pageSeo?.contactIndexable === false
+  )
     excludedStaticRoutes.push("/contact");
 
   const data = {

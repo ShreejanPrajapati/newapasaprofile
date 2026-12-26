@@ -26,8 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
       settings?.defaultSeoTitle || `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: settings?.defaultSeoDescription || SITE_DESCRIPTION,
     pathname: "/",
+    seo: homepage?.seo,
     isIndexable: homepage?.isIndexable,
-    fallbackImage: settings?.defaultOgImage,
+    fallbackImage: homepage?.heroImage || settings?.defaultOgImage,
   });
 }
 

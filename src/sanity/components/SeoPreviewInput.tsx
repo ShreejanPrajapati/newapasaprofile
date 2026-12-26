@@ -8,9 +8,17 @@ import { resolveIsIndexable } from "@/lib/metadata";
 
 export function SeoPreviewInput(props: ObjectInputProps) {
   const docTitle = (useFormValue(["title"]) as string) || "";
+  const docProjectTitle = (useFormValue(["projectTitle"]) as string) || "";
+  const docName = (useFormValue(["name"]) as string) || "";
+  const docHeroHeading = (useFormValue(["heroHeading"]) as string) || "";
+  const docHeroTitle = (useFormValue(["heroTitle"]) as string) || "";
   const rawExcerpt = useFormValue(["excerpt"]) as string | undefined;
   const rawSummary = useFormValue(["summary"]) as string | undefined;
-  const docExcerpt = rawExcerpt || rawSummary || "";
+  const rawDescription = useFormValue(["description"]) as string | undefined;
+  const rawHeroDesc = useFormValue(["heroDescription"]) as string | undefined;
+  const rawHeroSubtitle = useFormValue(["heroSubtitle"]) as string | undefined;
+  const docExcerpt =
+    rawExcerpt || rawSummary || rawDescription || rawHeroDesc || rawHeroSubtitle || "";
   const docSlugObj = useFormValue(["slug"]) as { current?: string } | undefined;
   const docType = (useFormValue(["_type"]) as string) || "article";
 
@@ -26,11 +34,28 @@ export function SeoPreviewInput(props: ObjectInputProps) {
   };
   const isIndexable = resolveIsIndexable(undefined, seoValue);
 
-  const basePath = docType === "project" ? "work" : "articles";
   const slug = docSlugObj?.current || "your-slug";
-  const generatedUrl = `https://newapasa.vercel.app/${basePath}/${slug}`;
+  const generatedUrlByType: Record<string, string> = {
+    article: `https://newapasa.vercel.app/articles/${slug}`,
+    project: `https://newapasa.vercel.app/work/${slug}`,
+    collaboration: `https://newapasa.vercel.app/collaborations/${slug}`,
+    category: `https://newapasa.vercel.app/articles/category/${slug}`,
+    homepage: "https://newapasa.vercel.app/",
+    aboutPage: "https://newapasa.vercel.app/about",
+    siteSettings: "https://newapasa.vercel.app/",
+  };
+  const generatedUrl =
+    generatedUrlByType[docType] || `https://newapasa.vercel.app/${slug}`;
 
-  const effectiveTitle = seoValue.metaTitle || docTitle || "Untitled Document";
+  const fallbackDocTitle =
+    docTitle ||
+    docProjectTitle ||
+    docName ||
+    docHeroTitle ||
+    docHeroHeading ||
+    "Untitled Document";
+
+  const effectiveTitle = seoValue.metaTitle || fallbackDocTitle;
   const effectiveDescription =
     seoValue.metaDescription ||
     docExcerpt ||

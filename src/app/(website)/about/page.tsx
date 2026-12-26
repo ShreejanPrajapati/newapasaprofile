@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
       about?.heroSubtitle ||
       "Our story, mission, vision, documentation approach, and values in preserving Newa heritage and cultural memory.",
     pathname: "/about",
+    seo: about?.seo,
     isIndexable: about?.isIndexable,
   });
 }

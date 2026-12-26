@@ -84,12 +84,45 @@ export const siteSettingsSchema = defineType({
       ],
     }),
     defineField({
-      name: "pageIndexing",
-      title: "Page Indexing Controls",
+      name: "pageSeo",
+      title: "Page SEO Settings (All Listing & Static Pages)",
       type: "object",
       description:
-        "Control whether search engines can index listing and static pages. Turning a toggle off outputs `noindex, nofollow` and excludes the page from sitemap.xml.",
+        "Configure SEO meta title, meta description, canonical URL, Open Graph, Twitter cards, and indexing for listing & static pages.",
       options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: "workSeo",
+          title: "Our Work Page (/work)",
+          type: "seo",
+        }),
+        defineField({
+          name: "articlesSeo",
+          title: "Articles Page (/articles)",
+          type: "seo",
+        }),
+        defineField({
+          name: "collaborationsSeo",
+          title: "Collaborations Page (/collaborations)",
+          type: "seo",
+        }),
+        defineField({
+          name: "teamSeo",
+          title: "Team Page (/team)",
+          type: "seo",
+        }),
+        defineField({
+          name: "contactSeo",
+          title: "Contact Page (/contact)",
+          type: "seo",
+        }),
+      ],
+    }),
+    defineField({
+      name: "pageIndexing",
+      title: "Page Indexing Controls (Legacy)",
+      type: "object",
+      hidden: true,
       fields: [
         defineField({
           name: "workIndexable",

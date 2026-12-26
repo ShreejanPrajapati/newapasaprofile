@@ -92,8 +92,14 @@ export const aboutPageSchema = defineType({
       title: "Allow search engines to index this page",
       type: "boolean",
       initialValue: true,
+      hidden: true,
       description:
-        "When turned off, outputs `noindex, nofollow` on the About page and excludes it from sitemap.xml.",
+        "Legacy toggle. Use SEO & Social Metadata below for full SEO controls.",
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO & Social Metadata",
+      type: "seo",
     }),
   ],
   preview: {

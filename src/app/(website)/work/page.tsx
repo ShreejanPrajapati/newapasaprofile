@@ -20,7 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Watch Newa Pasa documentaries, Biska Jatra & Bhaila Naach films, architectural heritage studies, photography, and cultural storytelling from the Kathmandu Valley.",
     pathname: "/work",
+    seo: settings?.pageSeo?.workSeo,
     isIndexable: settings?.pageIndexing?.workIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 

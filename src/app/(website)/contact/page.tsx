@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Reach out to Newa Pasa for general inquiries, archival tips, research collaborations, or documentary partnerships.",
     pathname: "/contact",
+    seo: settings?.pageSeo?.contactSeo,
     isIndexable: settings?.pageIndexing?.contactIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 

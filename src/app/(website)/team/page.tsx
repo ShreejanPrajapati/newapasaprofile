@@ -20,7 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Meet the researchers, documentary filmmakers, photographers, and cultural archivists behind Newa Pasa.",
     pathname: "/team",
+    seo: settings?.pageSeo?.teamSeo,
     isIndexable: settings?.pageIndexing?.teamIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 

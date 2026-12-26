@@ -27,7 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Read research-based cultural articles on Newa festivals, architecture, history, food, language, and community.",
     pathname: "/articles",
+    seo: settings?.pageSeo?.articlesSeo,
     isIndexable: settings?.pageIndexing?.articlesIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 

@@ -56,6 +56,7 @@ export interface HomepageData {
   ctaButtonText?: string;
   ctaButtonHref?: string;
   isIndexable?: boolean;
+  seo?: SeoFields;
 }
 
 export interface AboutPageData {
@@ -75,6 +76,7 @@ export interface AboutPageData {
     description: string;
   }[];
   isIndexable?: boolean;
+  seo?: SeoFields;
 }
 
 export interface PageIndexingSettings {
@@ -83,6 +85,14 @@ export interface PageIndexingSettings {
   collaborationsIndexable?: boolean;
   teamIndexable?: boolean;
   contactIndexable?: boolean;
+}
+
+export interface PageSeoSettings {
+  workSeo?: SeoFields;
+  articlesSeo?: SeoFields;
+  collaborationsSeo?: SeoFields;
+  teamSeo?: SeoFields;
+  contactSeo?: SeoFields;
 }
 
 export interface SiteSettings {
@@ -98,4 +108,5 @@ export interface SiteSettings {
   defaultOgImage?: SanityImage;
   footerDescription?: string;
   pageIndexing?: PageIndexingSettings;
+  pageSeo?: PageSeoSettings;
 }

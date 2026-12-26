@@ -18,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Partner organizations, cultural institutions, brand collaborations, and community projects with Newa Pasa.",
     pathname: "/collaborations",
+    seo: settings?.pageSeo?.collaborationsSeo,
     isIndexable: settings?.pageIndexing?.collaborationsIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 
