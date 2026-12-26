@@ -101,6 +101,14 @@ export const homepageSchema = defineType({
       type: "string",
       initialValue: "/contact",
     }),
+    defineField({
+      name: "isIndexable",
+      title: "Allow search engines to index this page",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When turned off, outputs `noindex, nofollow` on the homepage and excludes it from sitemap.xml.",
+    }),
   ],
   preview: {
     prepare() {

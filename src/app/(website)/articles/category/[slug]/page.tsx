@@ -39,6 +39,7 @@ export async function generateMetadata({
       ("description" in matched && matched.description) ||
       `Explore cultural research and documentation in ${matched.name}.`,
     pathname: `/articles/category/${slug}`,
+    isIndexable: "isIndexable" in matched ? matched.isIndexable : true,
   });
 }
 

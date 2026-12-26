@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { getActiveProjectCategories, getPaginatedProjects } from "@/sanity/queries";
+import {
+  getActiveProjectCategories,
+  getPaginatedProjects,
+  getSiteSettings,
+} from "@/sanity/queries";
 import { PROJECTS_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import { Container } from "@/components/layout/Container";
@@ -9,12 +13,16 @@ import { ProjectGrid } from "@/components/work/ProjectGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Our Work — Newa Heritage Documentaries & Video Archive",
-  description:
-    "Watch Newa Pasa documentaries, Biska Jatra & Bhaila Naach films, architectural heritage studies, photography, and cultural storytelling from the Kathmandu Valley.",
-  pathname: "/work",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildMetadata({
+    title: "Our Work — Newa Heritage Documentaries & Video Archive",
+    description:
+      "Watch Newa Pasa documentaries, Biska Jatra & Bhaila Naach films, architectural heritage studies, photography, and cultural storytelling from the Kathmandu Valley.",
+    pathname: "/work",
+    isIndexable: settings?.pageIndexing?.workIndexable,
+  });
+}
 
 interface WorkPageProps {
   searchParams: Promise<{ category?: string; q?: string; page?: string }>;

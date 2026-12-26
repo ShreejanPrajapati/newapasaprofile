@@ -38,6 +38,7 @@ export interface SanityImage {
 }
 
 export interface SeoFields {
+  isIndexable?: boolean;
   metaTitle?: string;
   metaDescription?: string;
   canonicalUrl?: string;
@@ -58,6 +59,7 @@ export interface Category {
   slug: string;
   description?: string;
   image?: SanityImage;
+  isIndexable?: boolean;
 }
 
 export interface Tag {

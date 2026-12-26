@@ -45,6 +45,8 @@ export async function generateMetadata({
     title: `${collab.projectTitle} — ${collab.partnerName}`,
     description: collab.description.slice(0, 160),
     pathname: `/collaborations/${collab.slug || collab._id}`,
+    seo: collab.seo,
+    isIndexable: collab.isIndexable,
     fallbackImage: collab.featuredImage || collab.images?.[0] || collab.logo,
   });
 }

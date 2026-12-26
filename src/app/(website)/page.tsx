@@ -17,12 +17,16 @@ import { Container } from "@/components/layout/Container";
 import { SocialLinks } from "@/components/shared/SocialLinks";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, homepage] = await Promise.all([
+    getSiteSettings(),
+    getHomepage(),
+  ]);
   return buildMetadata({
     title:
       settings?.defaultSeoTitle || `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: settings?.defaultSeoDescription || SITE_DESCRIPTION,
     pathname: "/",
+    isIndexable: homepage?.isIndexable,
     fallbackImage: settings?.defaultOgImage,
   });
 }

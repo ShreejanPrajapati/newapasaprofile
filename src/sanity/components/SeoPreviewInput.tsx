@@ -4,6 +4,8 @@ import React from "react";
 import { ObjectInputProps, useFormValue } from "sanity";
 import { Card, Stack, Text, Box, Flex, Badge } from "@sanity/ui";
 
+import { resolveIsIndexable } from "@/lib/metadata";
+
 export function SeoPreviewInput(props: ObjectInputProps) {
   const docTitle = (useFormValue(["title"]) as string) || "";
   const rawExcerpt = useFormValue(["excerpt"]) as string | undefined;
@@ -13,6 +15,7 @@ export function SeoPreviewInput(props: ObjectInputProps) {
   const docType = (useFormValue(["_type"]) as string) || "article";
 
   const seoValue = (props.value || {}) as {
+    isIndexable?: boolean;
     metaTitle?: string;
     metaDescription?: string;
     canonicalUrl?: string;
@@ -21,6 +24,7 @@ export function SeoPreviewInput(props: ObjectInputProps) {
     noIndex?: boolean;
     noFollow?: boolean;
   };
+  const isIndexable = resolveIsIndexable(undefined, seoValue);
 
   const basePath = docType === "project" ? "work" : "articles";
   const slug = docSlugObj?.current || "your-slug";
@@ -69,7 +73,9 @@ export function SeoPreviewInput(props: ObjectInputProps) {
               <Badge tone={descTone}>
                 Description: {descLen}/160 rec.
               </Badge>
-              {seoValue.noIndex && <Badge tone="critical">noindex</Badge>}
+              <Badge tone={isIndexable ? "positive" : "critical"}>
+                {isIndexable ? "indexable" : "noindex, nofollow"}
+              </Badge>
             </Flex>
           </Flex>
 

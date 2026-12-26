@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getPaginatedTeamMembers } from "@/sanity/queries";
+import { getPaginatedTeamMembers, getSiteSettings } from "@/sanity/queries";
 import { getImageUrl } from "@/sanity/image";
 import { TEAM_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
@@ -13,12 +13,16 @@ import { SocialLinks } from "@/components/shared/SocialLinks";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Team — Researchers, Filmmakers & Storytellers",
-  description:
-    "Meet the researchers, documentary filmmakers, photographers, and cultural archivists behind Newa Pasa.",
-  pathname: "/team",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildMetadata({
+    title: "Team — Researchers, Filmmakers & Storytellers",
+    description:
+      "Meet the researchers, documentary filmmakers, photographers, and cultural archivists behind Newa Pasa.",
+    pathname: "/team",
+    isIndexable: settings?.pageIndexing?.teamIndexable,
+  });
+}
 
 interface TeamPageProps {
   searchParams: Promise<{ page?: string }>;

@@ -8,10 +8,21 @@ interface BuildMetadataParams {
   description?: string;
   pathname: string;
   seo?: SeoFields;
+  isIndexable?: boolean;
   fallbackImage?: SanityImage;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
+}
+
+export function resolveIsIndexable(
+  isIndexable?: boolean | null,
+  seo?: Pick<SeoFields, "isIndexable" | "noIndex"> | null
+): boolean {
+  if (isIndexable === false) return false;
+  if (seo?.isIndexable === false) return false;
+  if (seo?.noIndex === true) return false;
+  return true;
 }
 
 export function buildMetadata({
@@ -19,6 +30,7 @@ export function buildMetadata({
   description,
   pathname,
   seo,
+  isIndexable,
   fallbackImage,
   type = "website",
   publishedTime,
@@ -45,6 +57,9 @@ export function buildMetadata({
     seo?.canonicalUrl ||
     `${SITE_URL}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 
+  const indexable = resolveIsIndexable(isIndexable, seo);
+  const followable = indexable ? !seo?.noFollow : false;
+
   return {
     title: effectiveTitle,
     description: effectiveDescription,
@@ -52,12 +67,12 @@ export function buildMetadata({
       canonical: canonicalUrl,
     },
     robots: {
-      index: !seo?.noIndex,
-      follow: !seo?.noFollow,
+      index: indexable,
+      follow: followable,
       googleBot: {
-        index: !seo?.noIndex,
-        follow: !seo?.noFollow,
-        ...(!seo?.noIndex
+        index: indexable,
+        follow: followable,
+        ...(indexable
           ? {
               "max-video-preview": -1,
               "max-image-preview": "large",

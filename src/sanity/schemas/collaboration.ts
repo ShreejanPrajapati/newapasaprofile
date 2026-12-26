@@ -127,6 +127,11 @@ export const collaborationSchema = defineType({
       type: "boolean",
       initialValue: false,
     }),
+    defineField({
+      name: "seo",
+      title: "SEO & Social Metadata",
+      type: "seo",
+    }),
   ],
   preview: {
     select: {

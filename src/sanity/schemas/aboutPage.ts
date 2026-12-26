@@ -87,6 +87,14 @@ export const aboutPageSchema = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "isIndexable",
+      title: "Allow search engines to index this page",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When turned off, outputs `noindex, nofollow` on the About page and excludes it from sitemap.xml.",
+    }),
   ],
   preview: {
     prepare() {

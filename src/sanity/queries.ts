@@ -94,7 +94,8 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
       footerDescription,
       defaultSeoTitle,
       defaultSeoDescription,
-      defaultOgImage ${IMAGE_PROJECTION}
+      defaultOgImage ${IMAGE_PROJECTION},
+      pageIndexing
     }`,
     tags: ["siteSettings"],
   });
@@ -116,7 +117,8 @@ export async function getHomepage(): Promise<HomepageData | null> {
       ctaHeading,
       ctaDescription,
       ctaButtonText,
-      ctaButtonHref
+      ctaButtonHref,
+      isIndexable
     }`,
     tags: ["homepage", "article", "project"],
   });
@@ -133,7 +135,8 @@ export async function getAboutPage(): Promise<AboutPageData | null> {
       vision,
       whatWeDo,
       approach,
-      values
+      values,
+      isIndexable
     }`,
     tags: ["aboutPage"],
   });
@@ -276,7 +279,8 @@ export async function getCategories(): Promise<Category[]> {
       name,
       "slug": slug.current,
       description,
-      image ${IMAGE_PROJECTION}
+      image ${IMAGE_PROJECTION},
+      isIndexable
     }`,
     tags: ["category"],
   });
@@ -518,7 +522,12 @@ const COLLABORATION_PROJECTION = `{
   date,
   externalUrl,
   socialLinks,
-  featured
+  featured,
+  seo {
+    ...,
+    ogImage ${IMAGE_PROJECTION},
+    twitterImage ${IMAGE_PROJECTION}
+  }
 }`;
 
 export async function getCollaborations(): Promise<Collaboration[]> {
@@ -573,42 +582,82 @@ export async function getPublishedSlugsForSitemap(): Promise<{
   projects: { slug: string; updatedAt: string }[];
   categories: { slug: string }[];
   collaborations: { slug: string; updatedAt: string }[];
+  excludedStaticRoutes: string[];
 }> {
   const result = await sanityFetch<{
     articles: { slug: string; updatedAt: string }[];
     projects: { slug: string; updatedAt: string }[];
     categories: { slug: string }[];
     collaborations: { slug: string; updatedAt: string }[];
+    homepageIndexable?: boolean;
+    aboutIndexable?: boolean;
+    pageIndexing?: {
+      workIndexable?: boolean;
+      articlesIndexable?: boolean;
+      collaborationsIndexable?: boolean;
+      teamIndexable?: boolean;
+      contactIndexable?: boolean;
+    };
   }>({
     query: groq`{
-      "articles": *[_type == "article" && status == "published" && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
+      "articles": *[_type == "article" && status == "published" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
         "slug": slug.current,
         "updatedAt": coalesce(updatedAt, _updatedAt)
       },
-      "projects": *[_type == "project" && status == "published" && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
+      "projects": *[_type == "project" && status == "published" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
         "slug": slug.current,
         "updatedAt": _updatedAt
       },
-      "categories": *[_type == "category" && defined(slug.current)] {
+      "categories": *[_type == "category" && isIndexable != false && defined(slug.current)] {
         "slug": slug.current
       },
-      "collaborations": *[_type == "collaboration" && !(_id in path("drafts.**"))] {
+      "collaborations": *[_type == "collaboration" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**"))] {
         "slug": coalesce(slug.current, _id),
         "updatedAt": _updatedAt
-      }
+      },
+      "homepageIndexable": *[_type == "homepage"][0].isIndexable,
+      "aboutIndexable": *[_type == "aboutPage"][0].isIndexable,
+      "pageIndexing": *[_type == "siteSettings"][0].pageIndexing
     }`,
-    tags: ["article", "project", "category", "collaboration"],
+    tags: [
+      "article",
+      "project",
+      "category",
+      "collaboration",
+      "homepage",
+      "aboutPage",
+      "siteSettings",
+    ],
   });
 
-  const data = result ?? {
-    articles: [],
-    projects: [],
-    categories: [],
-    collaborations: [],
+  const excludedStaticRoutes: string[] = [];
+  if (result?.homepageIndexable === false) excludedStaticRoutes.push("");
+  if (result?.aboutIndexable === false) excludedStaticRoutes.push("/about");
+  if (result?.pageIndexing?.workIndexable === false)
+    excludedStaticRoutes.push("/work");
+  if (result?.pageIndexing?.articlesIndexable === false)
+    excludedStaticRoutes.push("/articles");
+  if (result?.pageIndexing?.collaborationsIndexable === false)
+    excludedStaticRoutes.push("/collaborations");
+  if (result?.pageIndexing?.teamIndexable === false)
+    excludedStaticRoutes.push("/team");
+  if (result?.pageIndexing?.contactIndexable === false)
+    excludedStaticRoutes.push("/contact");
+
+  const data = {
+    articles: result?.articles ?? [],
+    projects: result?.projects ?? [],
+    categories: result?.categories ?? [],
+    collaborations: result?.collaborations ?? [],
+    excludedStaticRoutes,
   };
+
   const existingSlugs = new Set(data.projects.map((p) => p.slug));
   const youtubeProjectEntries = YOUTUBE_PROJECTS.filter(
-    (p) => !p.seo?.noIndex && !existingSlugs.has(p.slug)
+    (p) =>
+      p.seo?.isIndexable !== false &&
+      !p.seo?.noIndex &&
+      !existingSlugs.has(p.slug)
   ).map((p) => ({
     slug: p.slug,
     updatedAt: p._updatedAt,

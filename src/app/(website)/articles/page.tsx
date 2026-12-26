@@ -4,6 +4,7 @@ import {
   getArticles,
   getCategories,
   getFeaturedArticles,
+  getSiteSettings,
   getTags,
 } from "@/sanity/queries";
 import { ARTICLES_PER_PAGE } from "@/lib/constants";
@@ -19,12 +20,16 @@ import { ArticleFilters } from "@/components/articles/ArticleFilters";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Articles — Cultural Research & Documentation",
-  description:
-    "Read research-based cultural articles on Newa festivals, architecture, history, food, language, and community.",
-  pathname: "/articles",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildMetadata({
+    title: "Articles — Cultural Research & Documentation",
+    description:
+      "Read research-based cultural articles on Newa festivals, architecture, history, food, language, and community.",
+    pathname: "/articles",
+    isIndexable: settings?.pageIndexing?.articlesIndexable,
+  });
+}
 
 interface ArticlesPageProps {
   searchParams: Promise<{ q?: string; tag?: string; page?: string }>;

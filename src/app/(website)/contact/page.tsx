@@ -9,12 +9,16 @@ import { SocialLinks } from "@/components/shared/SocialLinks";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Contact Newa Pasa",
-  description:
-    "Reach out to Newa Pasa for general inquiries, archival tips, research collaborations, or documentary partnerships.",
-  pathname: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildMetadata({
+    title: "Contact Newa Pasa",
+    description:
+      "Reach out to Newa Pasa for general inquiries, archival tips, research collaborations, or documentary partnerships.",
+    pathname: "/contact",
+    isIndexable: settings?.pageIndexing?.contactIndexable,
+  });
+}
 
 interface ContactPageProps {
   searchParams: Promise<{ type?: string }>;

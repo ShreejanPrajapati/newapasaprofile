@@ -39,5 +39,13 @@ export const categorySchema = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "isIndexable",
+      title: "Allow search engines to index this page",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When turned off, outputs `noindex, nofollow` and excludes this category page from sitemap.xml.",
+    }),
   ],
 });

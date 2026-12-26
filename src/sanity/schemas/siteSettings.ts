@@ -83,6 +83,46 @@ export const siteSettingsSchema = defineType({
         defineField({ name: "alt", title: "Alt Text", type: "string" }),
       ],
     }),
+    defineField({
+      name: "pageIndexing",
+      title: "Page Indexing Controls",
+      type: "object",
+      description:
+        "Control whether search engines can index listing and static pages. Turning a toggle off outputs `noindex, nofollow` and excludes the page from sitemap.xml.",
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: "workIndexable",
+          title: "Allow search engines to index Our Work (/work)",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "articlesIndexable",
+          title: "Allow search engines to index Articles (/articles)",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "collaborationsIndexable",
+          title: "Allow search engines to index Collaborations (/collaborations)",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "teamIndexable",
+          title: "Allow search engines to index Team (/team)",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "contactIndexable",
+          title: "Allow search engines to index Contact (/contact)",
+          type: "boolean",
+          initialValue: true,
+        }),
+      ],
+    }),
   ],
   preview: {
     prepare() {

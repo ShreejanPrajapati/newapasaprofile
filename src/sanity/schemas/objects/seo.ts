@@ -14,6 +14,14 @@ export const seoObject = defineType({
   },
   fields: [
     defineField({
+      name: "isIndexable",
+      title: "Allow search engines to index this page",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When turned off, outputs `noindex, nofollow` and excludes this page from sitemap.xml.",
+    }),
+    defineField({
       name: "metaTitle",
       title: "SEO Meta Title",
       type: "string",
@@ -85,10 +93,11 @@ export const seoObject = defineType({
     }),
     defineField({
       name: "noIndex",
-      title: "Robots: No Index",
+      title: "Robots: No Index (Legacy)",
       type: "boolean",
       initialValue: false,
-      description: "Prevent search engines from indexing this page.",
+      hidden: true,
+      description: "Legacy override to prevent search engines from indexing this page.",
     }),
     defineField({
       name: "noFollow",

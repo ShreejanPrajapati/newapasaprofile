@@ -1,7 +1,7 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import type { ArticleListItem } from "./article";
 import type { Project } from "./project";
-import type { SanityImage } from "./sanity";
+import type { SanityImage, SeoFields } from "./sanity";
 
 export interface SocialLinksData {
   instagram?: string;
@@ -36,6 +36,8 @@ export interface Collaboration {
   externalUrl?: string;
   socialLinks?: SocialLinksData;
   featured?: boolean;
+  isIndexable?: boolean;
+  seo?: SeoFields;
 }
 
 export interface HomepageData {
@@ -53,6 +55,7 @@ export interface HomepageData {
   ctaDescription?: string;
   ctaButtonText?: string;
   ctaButtonHref?: string;
+  isIndexable?: boolean;
 }
 
 export interface AboutPageData {
@@ -71,6 +74,15 @@ export interface AboutPageData {
     title: string;
     description: string;
   }[];
+  isIndexable?: boolean;
+}
+
+export interface PageIndexingSettings {
+  workIndexable?: boolean;
+  articlesIndexable?: boolean;
+  collaborationsIndexable?: boolean;
+  teamIndexable?: boolean;
+  contactIndexable?: boolean;
 }
 
 export interface SiteSettings {
@@ -85,4 +97,5 @@ export interface SiteSettings {
   defaultSeoDescription?: string;
   defaultOgImage?: SanityImage;
   footerDescription?: string;
+  pageIndexing?: PageIndexingSettings;
 }

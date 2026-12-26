@@ -7,12 +7,17 @@ import { ArticleBody } from "@/components/articles/ArticleBody";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "About Newa Pasa",
-  description:
-    "Our story, mission, vision, documentation approach, and values in preserving Newa heritage and cultural memory.",
-  pathname: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const about = await getAboutPage();
+  return buildMetadata({
+    title: about?.heroTitle || "About Newa Pasa",
+    description:
+      about?.heroSubtitle ||
+      "Our story, mission, vision, documentation approach, and values in preserving Newa heritage and cultural memory.",
+    pathname: "/about",
+    isIndexable: about?.isIndexable,
+  });
+}
 
 export default async function AboutPage() {
   const about = await getAboutPage();

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPaginatedCollaborations } from "@/sanity/queries";
+import { getPaginatedCollaborations, getSiteSettings } from "@/sanity/queries";
 import { COLLABORATIONS_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
@@ -11,12 +11,16 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { CollaborationCard } from "@/components/collaborations/CollaborationCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Collaborations & Partnerships",
-  description:
-    "Partner organizations, cultural institutions, brand collaborations, and community projects with Newa Pasa.",
-  pathname: "/collaborations",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildMetadata({
+    title: "Collaborations & Partnerships",
+    description:
+      "Partner organizations, cultural institutions, brand collaborations, and community projects with Newa Pasa.",
+    pathname: "/collaborations",
+    isIndexable: settings?.pageIndexing?.collaborationsIndexable,
+  });
+}
 
 interface CollaborationsPageProps {
   searchParams: Promise<{ page?: string }>;

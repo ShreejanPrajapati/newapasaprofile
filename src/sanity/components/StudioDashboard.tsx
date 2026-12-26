@@ -56,6 +56,7 @@ interface AdminRecord {
   title: string;
   subtitle?: string;
   status?: string;
+  isIndexable?: boolean;
   badgeText?: string;
   badgeTone?: "default" | "positive" | "caution" | "critical";
   imageUrl?: string;
@@ -248,6 +249,7 @@ export function StudioDashboard() {
         "title": coalesce(title, "Untitled Article"),
         "subtitle": coalesce(category->name, "Uncategorized"),
         "status": coalesce(status, "draft"),
+        "isIndexable": coalesce(seo.isIndexable, true) && seo.noIndex != true,
         "imageUrl": coverImage.asset->url
       }`,
       project: `{
@@ -257,6 +259,7 @@ export function StudioDashboard() {
         "title": coalesce(title, "Untitled Project"),
         "subtitle": coalesce(category, "Project"),
         "status": coalesce(status, "draft"),
+        "isIndexable": coalesce(seo.isIndexable, true) && seo.noIndex != true,
         "imageUrl": coverImage.asset->url
       }`,
       collaboration: `{
@@ -266,6 +269,7 @@ export function StudioDashboard() {
         "title": coalesce(projectTitle, "Untitled Collaboration"),
         "subtitle": partnerName,
         "status": coalesce(partnerType, "cultural"),
+        "isIndexable": coalesce(seo.isIndexable, true) && seo.noIndex != true,
         "imageUrl": coalesce(logo.asset->url, images[0].asset->url)
       }`,
       teamMember: `{
@@ -670,6 +674,19 @@ export function StudioDashboard() {
                               </Flex>
 
                               <Flex align="center" gap={2}>
+                                {item._type !== "teamMember" && (
+                                  <Badge
+                                    tone={
+                                      item.isIndexable === false
+                                        ? "critical"
+                                        : "default"
+                                    }
+                                  >
+                                    {item.isIndexable === false
+                                      ? "NOINDEX"
+                                      : "INDEXABLE"}
+                                  </Badge>
+                                )}
                                 {item.badgeText && (
                                   <Badge tone={item.badgeTone || "default"}>
                                     {item.badgeText}
