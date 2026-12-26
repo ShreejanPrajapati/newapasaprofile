@@ -8,6 +8,7 @@ import { getImageUrl } from "@/sanity/image";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
+import { resolveCollaborationExternalLink } from "@/lib/collaborations";
 import { SITE_URL } from "@/lib/constants";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
@@ -66,6 +67,7 @@ export default async function CollaborationDetailPage({
   ];
 
   const shareUrl = `${SITE_URL}${canonicalPath}`;
+  const externalLink = resolveCollaborationExternalLink(collab);
   const hasSocialLinks = Boolean(
     collab.socialLinks &&
       Object.values(collab.socialLinks).some(
@@ -140,16 +142,16 @@ export default async function CollaborationDetailPage({
           {collab.description}
         </p>
 
-        {(collab.externalUrl || hasSocialLinks) && (
+        {(externalLink || hasSocialLinks) && (
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            {collab.externalUrl && (
+            {externalLink && (
               <a
-                href={collab.externalUrl}
+                href={externalLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-[var(--color-heritage-red)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[var(--color-heritage-red-hover)]"
               >
-                <span>Visit Project</span>
+                <span>Brand Profile</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
