@@ -23,7 +23,7 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return buildMetadata({
-    title: "Articles — Cultural Research & Documentation",
+    title: "Articles | Cultural Research & Documentation",
     description:
       "Read research-based cultural articles on Newa festivals, architecture, history, food, language, and community.",
     pathname: "/articles",

@@ -34,7 +34,7 @@ export async function generateMetadata({
   }
 
   return buildMetadata({
-    title: `${matched.name} — Newa Pasa Articles`,
+    title: `${matched.name} | Articles`,
     description:
       ("description" in matched && matched.description) ||
       `Explore cultural research and documentation in ${matched.name}.`,

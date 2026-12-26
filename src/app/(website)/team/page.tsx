@@ -16,7 +16,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return buildMetadata({
-    title: "Team — Researchers, Filmmakers & Storytellers",
+    title: "Team | Researchers, Filmmakers & Storytellers",
     description:
       "Meet the researchers, documentary filmmakers, photographers, and cultural archivists behind Newa Pasa.",
     pathname: "/team",

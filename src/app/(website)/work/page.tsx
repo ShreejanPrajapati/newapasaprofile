@@ -16,7 +16,7 @@ import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return buildMetadata({
-    title: "Our Work — Newa Heritage Documentaries & Video Archive",
+    title: "Our Work | Newa Heritage Documentaries & Video Archive",
     description:
       "Watch Newa Pasa documentaries, Biska Jatra & Bhaila Naach films, architectural heritage studies, photography, and cultural storytelling from the Kathmandu Valley.",
     pathname: "/work",

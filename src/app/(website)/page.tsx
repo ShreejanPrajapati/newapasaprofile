@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   return buildMetadata({
     title:
-      settings?.defaultSeoTitle || `${SITE_NAME} — ${SITE_TAGLINE}`,
+      settings?.defaultSeoTitle || `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: settings?.defaultSeoDescription || SITE_DESCRIPTION,
     pathname: "/",
     seo: homepage?.seo,

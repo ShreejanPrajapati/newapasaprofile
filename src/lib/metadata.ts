@@ -70,9 +70,12 @@ export function buildMetadata({
   const keywords = seo?.keywords?.map((k) => k.trim()).filter(Boolean);
   const twitterCard =
     seo?.twitterCard === "summary" ? "summary" : "summary_large_image";
+  const hasBrandPrefix = effectiveTitle
+    .toLowerCase()
+    .startsWith(`${SITE_NAME.toLowerCase()} |`);
 
   return {
-    title: effectiveTitle,
+    title: hasBrandPrefix ? { absolute: effectiveTitle } : effectiveTitle,
     description: effectiveDescription,
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
     alternates: {
