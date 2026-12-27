@@ -10,6 +10,7 @@ import {
 } from "@/lib/constants";
 import type { Article, ArticleListItem } from "@/types/article";
 import type { Project, ProjectCategory } from "@/types/project";
+import type { CustomPage } from "@/types/page";
 import type { Category, Tag } from "@/types/sanity";
 import type {
   AboutPageData,
@@ -593,11 +594,76 @@ export async function getCollaborationByIdOrSlug(
   });
 }
 
+const PAGE_PROJECTION = `{
+  _id,
+  _createdAt,
+  _updatedAt,
+  title,
+  "slug": slug.current,
+  subtitle,
+  coverImage ${IMAGE_PROJECTION},
+  content[]{
+    ...,
+    _type == "image" => {
+      ...,
+      asset->{
+        _id,
+        url,
+        metadata { lqip, dimensions }
+      }
+    }
+  },
+  status,
+  showInHeader,
+  showInFooter,
+  "headerPlacement": coalesce(headerPlacement, "top_level"),
+  "parentPageId": parentPage._ref,
+  footerSection,
+  "menuOrder": coalesce(menuOrder, 0),
+  menuLabel,
+  "openInNewTab": coalesce(openInNewTab, false),
+  seo ${SEO_PROJECTION}
+}`;
+
+export async function getPublishedNavigationPages(): Promise<CustomPage[]> {
+  const result = await sanityFetch<CustomPage[]>({
+    query: groq`*[_type == "page" && status == "published" && !(_id in path("drafts.**")) && (showInHeader == true || showInFooter == true)] | order(coalesce(menuOrder, 0) asc, title asc) {
+      _id,
+      _createdAt,
+      _updatedAt,
+      title,
+      "slug": slug.current,
+      status,
+      showInHeader,
+      showInFooter,
+      "headerPlacement": coalesce(headerPlacement, "top_level"),
+      "parentPageId": parentPage._ref,
+      footerSection,
+      "menuOrder": coalesce(menuOrder, 0),
+      menuLabel,
+      "openInNewTab": coalesce(openInNewTab, false)
+    }`,
+    tags: ["page"],
+  });
+  return result ?? [];
+}
+
+export async function getCustomPageBySlug(
+  slug: string
+): Promise<CustomPage | null> {
+  return sanityFetch<CustomPage>({
+    query: groq`*[_type == "page" && slug.current == $slug && status == "published" && !(_id in path("drafts.**"))][0] ${PAGE_PROJECTION}`,
+    params: { slug },
+    tags: ["page", `page:${slug}`],
+  });
+}
+
 export async function getPublishedSlugsForSitemap(): Promise<{
   articles: { slug: string; updatedAt: string }[];
   projects: { slug: string; updatedAt: string }[];
   categories: { slug: string }[];
   collaborations: { slug: string; updatedAt: string }[];
+  pages: { slug: string; updatedAt: string }[];
   excludedStaticRoutes: string[];
 }> {
   const result = await sanityFetch<{
@@ -605,6 +671,7 @@ export async function getPublishedSlugsForSitemap(): Promise<{
     projects: { slug: string; updatedAt: string }[];
     categories: { slug: string }[];
     collaborations: { slug: string; updatedAt: string }[];
+    pages: { slug: string; updatedAt: string }[];
     homepageIndexable?: boolean;
     homepageSeoIndexable?: boolean;
     aboutIndexable?: boolean;
@@ -638,6 +705,10 @@ export async function getPublishedSlugsForSitemap(): Promise<{
       },
       "collaborations": *[_type == "collaboration" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**"))] {
         "slug": coalesce(slug.current, _id),
+        "updatedAt": _updatedAt
+      },
+      "pages": *[_type == "page" && status == "published" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
+        "slug": slug.current,
         "updatedAt": _updatedAt
       },
       "homepageIndexable": *[_type == "homepage"][0].isIndexable,
@@ -700,6 +771,7 @@ export async function getPublishedSlugsForSitemap(): Promise<{
     projects: result?.projects ?? [],
     categories: result?.categories ?? [],
     collaborations: result?.collaborations ?? [],
+    pages: result?.pages ?? [],
     excludedStaticRoutes,
   };
 

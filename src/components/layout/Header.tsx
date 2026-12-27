@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteSettings } from "@/types/global";
+import type { HeaderNavItem } from "@/types/page";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { getImageUrl } from "@/sanity/image";
 import { Container } from "./Container";
@@ -10,9 +11,10 @@ import { MobileNavigation } from "./MobileNavigation";
 interface HeaderProps {
   settings?: SiteSettings | null;
   hasWork?: boolean;
+  navItems?: HeaderNavItem[];
 }
 
-export function Header({ settings, hasWork = true }: HeaderProps) {
+export function Header({ settings, hasWork = true, navItems }: HeaderProps) {
   const siteName = settings?.siteName || SITE_NAME;
   const tagline = settings?.tagline || SITE_TAGLINE;
   const hasCustomLogo = Boolean(settings?.logo?.asset);
@@ -62,8 +64,8 @@ export function Header({ settings, hasWork = true }: HeaderProps) {
             )}
           </Link>
 
-          <Navigation hasWork={hasWork} />
-          <MobileNavigation hasWork={hasWork} />
+          <Navigation hasWork={hasWork} items={navItems} />
+          <MobileNavigation hasWork={hasWork} items={navItems} />
         </div>
       </Container>
     </header>

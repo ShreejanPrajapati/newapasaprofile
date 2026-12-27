@@ -10,6 +10,7 @@ import { homepageSchema } from "./homepage";
 import { aboutPageSchema } from "./aboutPage";
 import { siteSettingsSchema } from "./siteSettings";
 import { contactInquirySchema } from "./contactInquiry";
+import { pageSchema } from "./page";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // Objects
@@ -20,6 +21,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   projectSchema,
   teamMemberSchema,
   collaborationSchema,
+  pageSchema,
   contactInquirySchema,
   categorySchema,
   tagSchema,

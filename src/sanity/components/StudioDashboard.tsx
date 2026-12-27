@@ -26,11 +26,15 @@ import {
   AddIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  CopyIcon,
+  DocumentIcon,
   DocumentTextIcon,
   EarthGlobeIcon,
   EditIcon,
+  PublishIcon,
   SearchIcon,
   TrashIcon,
+  UnpublishIcon,
   UsersIcon,
   VideoIcon,
 } from "@sanity/icons";
@@ -38,7 +42,12 @@ import { apiVersion } from "../env";
 import { useDebounce } from "@/hooks/useDebounce";
 import { buildPaginationMeta, getPageNumbers } from "@/lib/pagination";
 
-type AdminSection = "article" | "project" | "collaboration" | "teamMember";
+type AdminSection =
+  | "article"
+  | "project"
+  | "collaboration"
+  | "page"
+  | "teamMember";
 
 interface DashboardStats {
   totalArticles: number;
@@ -46,6 +55,7 @@ interface DashboardStats {
   draftArticles: number;
   totalProjects: number;
   totalCollaborations: number;
+  totalPages: number;
   totalTeamMembers: number;
 }
 
@@ -56,6 +66,7 @@ interface AdminRecord {
   title: string;
   subtitle?: string;
   status?: string;
+  headerPlacement?: string;
   isIndexable?: boolean;
   badgeText?: string;
   badgeTone?: "default" | "positive" | "caution" | "critical";
@@ -110,6 +121,17 @@ const SECTION_CONFIG: Record<
       { value: "academic", label: "Academic & Research" },
     ],
   },
+  page: {
+    label: "Pages",
+    createLabel: "New Page",
+    searchPlaceholder: "Search pages by title, slug, or menu label...",
+    filterLabel: "Status",
+    filterOptions: [
+      { value: "all", label: "All Statuses" },
+      { value: "published", label: "Published" },
+      { value: "draft", label: "Draft" },
+    ],
+  },
   teamMember: {
     label: "Team Members",
     createLabel: "New Team Member",
@@ -133,6 +155,8 @@ function getSectionIcon(section: AdminSection) {
       return VideoIcon;
     case "collaboration":
       return EarthGlobeIcon;
+    case "page":
+      return DocumentIcon;
     case "teamMember":
       return UsersIcon;
   }
@@ -173,6 +197,7 @@ export function StudioDashboard() {
         "draftArticles": count(*[_type == "article" && (status in ["draft", "in_review"] || _id in path("drafts.**"))]),
         "totalProjects": count(*[_type == "project" && !(_id in path("drafts.**"))]),
         "totalCollaborations": count(*[_type == "collaboration" && !(_id in path("drafts.**"))]),
+        "totalPages": count(*[_type == "page" && !(_id in path("drafts.**"))]),
         "totalTeamMembers": count(*[_type == "teamMember" && !(_id in path("drafts.**"))])
       }`);
       setStats(result);
@@ -227,6 +252,17 @@ export function StudioDashboard() {
         );
         params.search = `*${searchTrimmed}*`;
       }
+    } else if (activeTab === "page") {
+      if (filterValue !== "all") {
+        filters.push("status == $filterValue");
+        params.filterValue = filterValue;
+      }
+      if (searchTrimmed) {
+        filters.push(
+          "(title match $search || slug.current match $search || menuLabel match $search)"
+        );
+        params.search = `*${searchTrimmed}*`;
+      }
     } else if (activeTab === "teamMember") {
       if (filterValue === "visible") {
         filters.push("visible != false");
@@ -271,6 +307,17 @@ export function StudioDashboard() {
         "status": coalesce(partnerType, "cultural"),
         "isIndexable": coalesce(seo.isIndexable, true) && seo.noIndex != true,
         "imageUrl": coalesce(logo.asset->url, images[0].asset->url)
+      }`,
+      page: `{
+        _id,
+        _type,
+        _updatedAt,
+        "title": coalesce(title, "Untitled Page"),
+        "subtitle": "/" + coalesce(slug.current, "") + select(showInHeader == true => " · Header", "") + select(showInFooter == true => " · Footer", ""),
+        "status": coalesce(status, "draft"),
+        headerPlacement,
+        "isIndexable": coalesce(seo.isIndexable, true) && seo.noIndex != true,
+        "imageUrl": coverImage.asset->url
       }`,
       teamMember: `{
         _id,
@@ -350,6 +397,83 @@ export function StudioDashboard() {
     setCurrentPage(1);
   }
 
+  async function handleTogglePageStatus(item: AdminRecord) {
+    if (item._type !== "page") return;
+    const cleanId = item._id.replace(/^drafts\./, "");
+    const nextStatus = item.status === "published" ? "draft" : "published";
+
+    try {
+      if (nextStatus === "draft") {
+        // Reassign any submenu children to top_level when unpublishing a dropdown_parent
+        const childPages = await client.fetch<{ _id: string }[]>(
+          `*[_type == "page" && parentPage._ref == $id]{ _id }`,
+          { id: cleanId }
+        );
+        for (const child of childPages) {
+          await client
+            .patch(child._id)
+            .set({ headerPlacement: "top_level" })
+            .unset(["parentPage"])
+            .commit();
+        }
+      }
+
+      await client.patch(cleanId).set({ status: nextStatus }).commit();
+      setFeedback({
+        tone: "positive",
+        message: `"${item.title}" is now ${nextStatus}.`,
+      });
+      await Promise.all([loadStats(), loadRecords()]);
+    } catch (err) {
+      setFeedback({
+        tone: "critical",
+        message:
+          err instanceof Error ? err.message : "Failed to update page status.",
+      });
+    }
+  }
+
+  async function handleDuplicatePage(item: AdminRecord) {
+    if (item._type !== "page") return;
+    const cleanId = item._id.replace(/^drafts\./, "");
+    try {
+      const source = await client.fetch<Record<string, unknown> | null>(
+        `*[_type == "page" && _id == $id][0]`,
+        { id: cleanId }
+      );
+      if (!source) return;
+
+      const currentSlug =
+        (source.slug as { current?: string } | undefined)?.current || "page";
+      const suffix = Math.floor(100 + Math.random() * 900);
+      const { _id: _omitId, _rev: _omitRev, _createdAt: _omitC, _updatedAt: _omitU, ...rest } = source;
+      void _omitId;
+      void _omitRev;
+      void _omitC;
+      void _omitU;
+
+      await client.create({
+        ...rest,
+        _type: "page",
+        title: `${source.title || "Untitled Page"} (Copy)`,
+        slug: { _type: "slug", current: `${currentSlug}-copy-${suffix}` },
+        status: "draft",
+      });
+
+      setFeedback({
+        tone: "positive",
+        message: `Duplicated "${item.title}" as a draft.`,
+      });
+      await Promise.all([loadStats(), loadRecords()]);
+    } catch (err) {
+      setFeedback({
+        tone: "critical",
+        message:
+          err instanceof Error ? err.message : "Failed to duplicate page.",
+      });
+    }
+  }
+
   async function handleConfirmDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -357,6 +481,21 @@ export function StudioDashboard() {
 
     try {
       const cleanId = deleteTarget._id.replace(/^drafts\./, "");
+      if (deleteTarget._type === "page") {
+        // Reassign any submenu children to top_level before deleting a parent page
+        const childPages = await client.fetch<{ _id: string }[]>(
+          `*[_type == "page" && parentPage._ref == $id]{ _id }`,
+          { id: cleanId }
+        );
+        for (const child of childPages) {
+          await client
+            .patch(child._id)
+            .set({ headerPlacement: "top_level" })
+            .unset(["parentPage"])
+            .commit();
+        }
+      }
+
       await client.delete(cleanId).catch(() => null);
       await client.delete(`drafts.${cleanId}`).catch(() => null);
 
@@ -673,7 +812,7 @@ export function StudioDashboard() {
                                 </Stack>
                               </Flex>
 
-                              <Flex align="center" gap={2}>
+                              <Flex align="center" gap={2} wrap="wrap">
                                 {item._type !== "teamMember" && (
                                   <Badge
                                     tone={
@@ -691,6 +830,39 @@ export function StudioDashboard() {
                                   <Badge tone={item.badgeTone || "default"}>
                                     {item.badgeText}
                                   </Badge>
+                                )}
+
+                                {item._type === "page" && (
+                                  <>
+                                    <Button
+                                      icon={
+                                        item.status === "published"
+                                          ? UnpublishIcon
+                                          : PublishIcon
+                                      }
+                                      text={
+                                        item.status === "published"
+                                          ? "Unpublish"
+                                          : "Publish"
+                                      }
+                                      mode="ghost"
+                                      fontSize={1}
+                                      padding={2}
+                                      onClick={() =>
+                                        handleTogglePageStatus(item)
+                                      }
+                                    />
+                                    <Button
+                                      icon={CopyIcon}
+                                      text="Duplicate"
+                                      mode="ghost"
+                                      fontSize={1}
+                                      padding={2}
+                                      onClick={() =>
+                                        handleDuplicatePage(item)
+                                      }
+                                    />
+                                  </>
                                 )}
 
                                 <IntentLink

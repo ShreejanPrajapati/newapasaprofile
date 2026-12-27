@@ -1,6 +1,7 @@
 import type { StructureResolver } from "sanity/structure";
 import {
   CogIcon,
+  DocumentIcon,
   DocumentTextIcon,
   EarthGlobeIcon,
   EnvelopeIcon,
@@ -72,6 +73,10 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("collaboration")
         .title("Collaborations")
         .icon(EarthGlobeIcon),
+
+      S.documentTypeListItem("page")
+        .title("Pages & Navigation")
+        .icon(DocumentIcon),
 
       S.documentTypeListItem("contactInquiry")
         .title("Contact Inquiries")
@@ -156,6 +161,7 @@ export const structure: StructureResolver = (S) =>
             "project",
             "teamMember",
             "collaboration",
+            "page",
             "contactInquiry",
             "category",
             "tag",

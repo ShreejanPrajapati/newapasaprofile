@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     projects,
     categories,
     collaborations,
+    pages,
     excludedStaticRoutes,
   } = await getPublishedSlugsForSitemap();
 
@@ -62,11 +63,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const pageEntries = pages.map((page) => ({
+    url: `${SITE_URL}/${encodeURIComponent(page.slug)}`,
+    lastModified: new Date(page.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   return [
     ...staticRoutes,
     ...articleEntries,
     ...projectEntries,
     ...categoryEntries,
     ...collaborationEntries,
+    ...pageEntries,
   ];
 }

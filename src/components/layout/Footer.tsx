@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/types/global";
+import type { FooterNavGroup } from "@/types/page";
 import {
   ARTICLE_CATEGORIES,
   MAIN_NAV_LINKS,
@@ -13,9 +14,14 @@ import { SocialLinks } from "../shared/SocialLinks";
 interface FooterProps {
   settings?: SiteSettings | null;
   hasWork?: boolean;
+  footerGroups?: FooterNavGroup[];
 }
 
-export function Footer({ settings, hasWork = true }: FooterProps) {
+export function Footer({
+  settings,
+  hasWork = true,
+  footerGroups = [],
+}: FooterProps) {
   const siteName = settings?.siteName || SITE_NAME;
   const tagline = settings?.tagline || SITE_TAGLINE;
   const statement = settings?.footerDescription || SITE_DESCRIPTION;
@@ -95,6 +101,34 @@ export function Footer({ settings, hasWork = true }: FooterProps) {
             </div>
           </div>
         </div>
+
+        {footerGroups.length > 0 && (
+          <div className="grid gap-8 border-t border-[var(--color-border)] py-10 sm:grid-cols-2 md:grid-cols-4">
+            {footerGroups.map((group) => (
+              <div key={group.section} className="space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal)]">
+                  {group.section}
+                </h3>
+                <ul className="space-y-2 text-sm">
+                  {group.links.map((link) => (
+                    <li key={link.id}>
+                      <Link
+                        href={link.href}
+                        target={link.openInNewTab ? "_blank" : undefined}
+                        rel={
+                          link.openInNewTab ? "noopener noreferrer" : undefined
+                        }
+                        className="text-[var(--color-charcoal-muted)] transition-colors hover:text-[var(--color-heritage-red)]"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--color-border)] py-6 text-xs text-[var(--color-charcoal-muted)] sm:flex-row sm:items-center">
           <p>

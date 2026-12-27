@@ -38,6 +38,13 @@ export async function POST(request: Request) {
       revalidatePath("/work");
       revalidatePath("/");
       revalidatePath("/sitemap.xml");
+    } else if (docType === "page") {
+      if (slug) {
+        revalidateTag(`page:${slug}`);
+        revalidatePath(`/${slug}`);
+      }
+      revalidatePath("/", "layout");
+      revalidatePath("/sitemap.xml");
     } else {
       revalidatePath("/", "layout");
     }
