@@ -33,9 +33,6 @@ export const metadata: Metadata = {
     template: `${SITE_NAME} | %s`,
   },
   description: SITE_DESCRIPTION,
-  alternates: {
-    canonical: SITE_URL,
-  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
