@@ -14,7 +14,7 @@ interface PaginationProps {
 }
 
 const CELL =
-  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold transition-colors";
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-medium transition-colors";
 
 export function Pagination({
   pagination,
@@ -40,7 +40,7 @@ export function Pagination({
       <ul className="-mx-2 flex flex-wrap items-center">
         {currentPage > 1 && (
           <li>
-            <Link href={href(currentPage - 1)} rel="prev" className={cn(CELL, "hover:text-red")}>
+            <Link href={href(currentPage - 1)} rel="prev" className={cn(CELL, "hover:text-brick")}>
               Previous
             </Link>
           </li>
@@ -58,7 +58,7 @@ export function Pagination({
                 aria-current={entry === currentPage ? "page" : undefined}
                 className={cn(
                   CELL,
-                  entry === currentPage ? "bg-ink text-white" : "hover:text-red"
+                  entry === currentPage ? "bg-ink text-paper" : "hover:text-brick"
                 )}
               >
                 {entry}
@@ -68,7 +68,7 @@ export function Pagination({
         )}
         {currentPage < totalPages && (
           <li>
-            <Link href={href(currentPage + 1)} rel="next" className={cn(CELL, "hover:text-red")}>
+            <Link href={href(currentPage + 1)} rel="next" className={cn(CELL, "hover:text-brick")}>
               Next
             </Link>
           </li>

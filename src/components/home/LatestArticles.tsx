@@ -7,8 +7,8 @@ export function LatestArticles({ articles }: { articles: ArticleListItem[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <section className="py-20 sm:py-28">
-      <Container className="space-y-10">
+    <section className="py-section">
+      <Container className="space-y-12">
         <SectionHeading
           title="Articles"
           description="Research on festivals, architecture, history, food, language, and community."

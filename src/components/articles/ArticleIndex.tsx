@@ -34,7 +34,7 @@ export function ArticleIndex({
   const { total, currentPage } = pagination;
 
   return (
-    <Container className="pb-20 pt-8 sm:pb-28">
+    <Container className="pb-section pt-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <FilterLinks
@@ -83,12 +83,12 @@ export function ArticleIndex({
         />
       </div>
 
-      <p role="status" className="mt-6 text-ink-soft">
+      <p role="status" className="mt-5 text-ink-soft">
         {search &&
           `${total} ${total === 1 ? "result" : "results"} for “${search}”`}
       </p>
 
-      <div className="mt-6">
+      <div className="mt-8">
         {articles.length > 0 ? (
           <ArticleList
             articles={articles}

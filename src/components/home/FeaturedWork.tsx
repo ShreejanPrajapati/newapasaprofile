@@ -8,7 +8,7 @@ export function FeaturedWork({ projects }: { projects: Project[] }) {
   if (!lead) return null;
 
   return (
-    <section className="on-dark patasi-edge bg-haku py-20 text-ink-invert sm:py-28">
+    <section className="on-dark bg-timber py-20 text-ink-invert sm:py-28">
       <Container>
         <SectionHeading
           title="Featured work"
@@ -17,7 +17,7 @@ export function FeaturedWork({ projects }: { projects: Project[] }) {
           actionHref="/work"
           invert
         />
-        <div className="mt-10 grid gap-x-8 gap-y-12 lg:grid-cols-3">
+        <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <ProjectCard project={lead} size="lead" headingLevel="h3" invert />
           </div>

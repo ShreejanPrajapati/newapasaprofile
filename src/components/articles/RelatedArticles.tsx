@@ -7,7 +7,7 @@ export function RelatedArticles({ articles }: { articles: ArticleListItem[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <section className="bg-tint py-16 sm:py-24">
+    <section className="bg-parchment py-section">
       <Container className="space-y-10">
         <SectionHeading
           title="Related articles"

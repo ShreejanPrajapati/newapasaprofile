@@ -101,7 +101,7 @@ export function ContactForm({
 
   if (sent) {
     return (
-      <div className="border-t-4 border-red pt-6">
+      <div className="border-t-2 border-brick pt-6">
         <h2
           ref={successRef}
           tabIndex={-1}
@@ -137,7 +137,7 @@ export function ContactForm({
 
   const error = (name: FieldName) =>
     errors[name] && (
-      <p id={`contact-${name}-error`} className="mt-1.5 font-semibold text-red">
+      <p id={`contact-${name}-error`} className="mt-1.5 font-medium text-brick">
         {errors[name]}
       </p>
     );
@@ -152,7 +152,7 @@ export function ContactForm({
       className="space-y-6"
     >
       <fieldset>
-        <legend className="font-semibold">What is this about?</legend>
+        <legend className="font-medium">What is this about?</legend>
         <div className="mt-1 flex flex-wrap gap-x-8">
           {(
             [
@@ -167,7 +167,7 @@ export function ContactForm({
                 value={value}
                 checked={inquiryType === value}
                 onChange={() => setInquiryType(value)}
-                className="size-5 accent-red"
+                className="size-5 accent-brick"
               />
               {label}
             </label>
@@ -189,14 +189,14 @@ export function ContactForm({
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="font-semibold">
+          <label htmlFor="contact-name" className="font-medium">
             Your name
           </label>
           <input {...field("name")} type="text" required autoComplete="name" />
           {error("name")}
         </div>
         <div>
-          <label htmlFor="contact-email" className="font-semibold">
+          <label htmlFor="contact-email" className="font-medium">
             Email
           </label>
           <input
@@ -211,7 +211,7 @@ export function ContactForm({
 
       {inquiryType === "collaboration" && (
         <div>
-          <label htmlFor="contact-organization" className="font-semibold">
+          <label htmlFor="contact-organization" className="font-medium">
             Organization{" "}
             <span className="font-normal text-ink-soft">(optional)</span>
           </label>
@@ -225,7 +225,7 @@ export function ContactForm({
       )}
 
       <div>
-        <label htmlFor="contact-subject" className="font-semibold">
+        <label htmlFor="contact-subject" className="font-medium">
           Subject <span className="font-normal text-ink-soft">(optional)</span>
         </label>
         <input {...field("subject")} type="text" />
@@ -233,7 +233,7 @@ export function ContactForm({
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="font-semibold">
+        <label htmlFor="contact-message" className="font-medium">
           Message
         </label>
         <p id="contact-message-hint" className="text-ink-soft">
@@ -247,14 +247,14 @@ export function ContactForm({
 
       <div role="alert">
         {formError && (
-          <p className="border-l-4 border-red bg-tint px-4 py-3">{formError}</p>
+          <p className="border-l-2 border-brick bg-parchment px-4 py-3">{formError}</p>
         )}
       </div>
 
       <button
         type="submit"
         aria-disabled={submitting}
-        className={`${BUTTON_BASE} bg-red text-white hover:bg-red-dark aria-disabled:opacity-60`}
+        className={`${BUTTON_BASE} bg-brick text-paper hover:bg-brick-dark aria-disabled:opacity-60`}
       >
         {submitting ? "Sending…" : "Send message"}
       </button>

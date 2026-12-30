@@ -53,7 +53,7 @@ export default async function CollaborationsPage({
         title="Collaborations"
         intro="Newa Pasa partners with cultural organizations, local communities, researchers, and aligned brands to document and celebrate Newa heritage."
       />
-      <Container className="py-16 sm:py-24">
+      <Container className="pb-section pt-4">
         <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
           {collaborations.map((collab) => (
             <CollaborationCard key={collab._id} collab={collab} />

@@ -17,7 +17,7 @@ export default function WebsiteError({
 
   return (
     <Container className="py-24 sm:py-32">
-      <h1 className="type-display text-title">This page did not load</h1>
+      <h1 className="text-title">This page did not load</h1>
       <p className="mt-4 max-w-[52ch] text-lede text-ink-soft">
         Something went wrong on our side. Try again, or go back to the home
         page.
@@ -26,7 +26,7 @@ export default function WebsiteError({
         <button
           type="button"
           onClick={reset}
-          className={`${BUTTON_BASE} bg-red text-white hover:bg-red-dark`}
+          className={`${BUTTON_BASE} bg-brick text-paper hover:bg-brick-dark`}
         >
           Try again
         </button>

@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 import { NavLink } from "./NavLink";
 
 const ITEM =
-  "inline-flex min-h-11 items-center gap-1 border-b-[3px] border-t-[3px] border-t-transparent font-semibold transition-colors";
+  "inline-flex min-h-11 items-center gap-1 border-b-2 border-t-2 border-t-transparent transition-colors";
 
 function itemClass(active: boolean) {
   return cn(
     ITEM,
-    active ? "border-b-red" : "border-b-transparent hover:text-red"
+    active ? "border-b-brick" : "border-b-transparent hover:border-b-line-strong"
   );
 }
 
@@ -45,7 +45,7 @@ export function Navigation({ items }: { items: HeaderNavItem[] }) {
 
   return (
     <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-      <ul className="flex flex-wrap items-center justify-end gap-x-7">
+      <ul className="flex flex-wrap items-center justify-end gap-x-8">
         {items.map((item) => {
           const active = isNavItemActive(item, pathname);
 
@@ -100,7 +100,7 @@ export function Navigation({ items }: { items: HeaderNavItem[] }) {
               <ul
                 id={`nav-list-${item.id}`}
                 hidden={!isOpen}
-                className="absolute right-0 top-full min-w-60 border border-ink bg-paper py-2"
+                className="absolute right-0 top-full min-w-60 animate-open border border-line bg-paper py-2"
               >
                 {[
                   { ...item, id: `${item.id}-self`, label: `About ${item.label}` },
@@ -112,7 +112,7 @@ export function Navigation({ items }: { items: HeaderNavItem[] }) {
                       openInNewTab={child.openInNewTab}
                       current={pathname === child.href}
                       onClick={() => setOpenId(null)}
-                      className="block px-5 py-2.5 hover:bg-tint hover:text-red aria-[current=page]:font-semibold"
+                      className="block px-5 py-2.5 hover:bg-parchment hover:text-brick aria-[current=page]:font-medium"
                     >
                       {child.label}
                     </NavLink>

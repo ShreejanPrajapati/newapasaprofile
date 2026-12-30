@@ -49,7 +49,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         title="Contact us"
         intro="Write to us with story leads, archival contributions, heritage walk inquiries, or ideas for a cultural collaboration."
       />
-      <Container className="grid gap-x-12 gap-y-16 py-16 sm:py-24 lg:grid-cols-12">
+      <Container className="grid gap-x-12 gap-y-16 pb-section pt-4 sm:pt-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <ContactForm
             defaultType={
@@ -76,7 +76,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             </div>
             <div>
               <dt className="text-ink-soft">Location</dt>
-              <dd className="text-lg font-semibold">
+              <dd className="text-lg font-medium">
                 {settings?.location || "Kathmandu Valley, Nepal"}
               </dd>
             </div>

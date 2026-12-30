@@ -85,10 +85,10 @@ export default async function ProjectDetailPage({
       {project.youtubeUrl && <JsonLd data={buildVideoJsonLd(project)} />}
       {customJsonLd && <JsonLd data={customJsonLd} />}
 
-      <header className="on-dark patasi-edge bg-haku text-ink-invert">
-        <Container className="max-w-[72rem] pb-12 pt-8 sm:pb-16">
+      <header className="on-dark bg-timber text-ink-invert">
+        <Container className="max-w-film pb-16 pt-8 sm:pb-24">
           <Breadcrumbs items={breadcrumbs} invert />
-          <h1 lang={textLang(title)} className="mt-5 text-title">
+          <h1 lang={textLang(title)} className="mt-5 max-w-[26ch] text-title">
             {formatTitle(title)}
           </h1>
           <p className="mt-4 text-ink-invert-soft">
@@ -100,7 +100,7 @@ export default async function ProjectDetailPage({
               .filter(Boolean)
               .join(", ")}
           </p>
-          <div className="mt-8">
+          <div className="window mt-10">
             {project.youtubeUrl ? (
               <VideoEmbed
                 url={project.youtubeUrl}
@@ -115,13 +115,13 @@ export default async function ProjectDetailPage({
                     image={project.coverImage}
                     fallbackAlt={title}
                     width={1600}
-                    sizes="(min-width: 72rem) 1056px, 92vw"
+                    sizes="(min-width: 68rem) 992px, 92vw"
                     priority
                     className="h-auto max-h-[85vh] w-full object-contain object-left"
                   />
                   <Caption
                     image={project.coverImage}
-                    className="mt-3 text-sm text-ink-invert-soft"
+                    className="mt-3 text-meta text-ink-invert-soft"
                   />
                 </figure>
               )
@@ -130,11 +130,11 @@ export default async function ProjectDetailPage({
         </Container>
       </header>
 
-      <Container size="reading" className="py-14 sm:py-20">
+      <Container size="reading" className="py-section">
         {showSummary && (
           <p
             lang={textLang(summary)}
-            className="mb-8 whitespace-pre-line font-serif text-lede"
+            className="mb-8 whitespace-pre-line text-lede"
           >
             {summary}
           </p>
@@ -149,7 +149,7 @@ export default async function ProjectDetailPage({
           <dl className="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2">
             {project.collaborators && project.collaborators.length > 0 && (
               <div>
-                <dt className="font-semibold">With</dt>
+                <dt className="font-medium">With</dt>
                 <dd className="mt-1 text-ink-soft">
                   {project.collaborators.join(", ")}
                 </dd>
@@ -157,7 +157,7 @@ export default async function ProjectDetailPage({
             )}
             {project.credits && (
               <div>
-                <dt className="font-semibold">Credits</dt>
+                <dt className="font-medium">Credits</dt>
                 <dd className="mt-1 whitespace-pre-line text-ink-soft">
                   {project.credits}
                 </dd>
@@ -187,14 +187,14 @@ export default async function ProjectDetailPage({
       </Container>
 
       {related.length > 0 && (
-        <section className="bg-tint py-16 sm:py-24">
+        <section className="bg-parchment py-section">
           <Container>
             <SectionHeading
               title="More of our work"
               actionLabel="All work"
               actionHref="/work"
             />
-            <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
                 <ProjectCard key={item._id} project={item} headingLevel="h3" />
               ))}

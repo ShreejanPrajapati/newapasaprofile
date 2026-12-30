@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Anek_Latin,
-  Newsreader,
-  Noto_Sans_Devanagari,
-} from "next/font/google";
+import { Mukta, Tiro_Devanagari_Hindi } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import {
@@ -14,29 +10,29 @@ import {
 } from "@/lib/constants";
 import "@/styles/globals.css";
 
-const anek = Anek_Latin({
+// Only Latin is preloaded. The Devanagari files of both families download when
+// a page contains Nepali or Nepal Bhasa text.
+const tiro = Tiro_Devanagari_Hindi({
+  weight: "400",
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-anek",
+  variable: "--font-tiro",
   display: "swap",
 });
 
-// Downloads only on pages that contain Nepali or Nepal Bhasa text. Anek has a
-// matching Devanagari, but with the width axis it is 726 KB against 120 KB.
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  variable: "--font-devanagari",
+const tiroItalic = Tiro_Devanagari_Hindi({
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  variable: "--font-tiro-italic",
   display: "swap",
   preload: false,
-  adjustFontFallback: false,
 });
 
-const newsreader = Newsreader({
+const mukta = Mukta({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  variable: "--font-mukta",
   display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -87,7 +83,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#141211",
+  themeColor: "#faf7ef",
 };
 
 export default function RootLayout({
@@ -98,7 +94,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anek.variable} ${newsreader.variable} ${devanagari.variable}`}
+      className={`${tiro.variable} ${tiroItalic.variable} ${mukta.variable}`}
     >
       <body>
         {children}

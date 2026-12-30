@@ -46,7 +46,7 @@ export function CmsImage({
 
 export function Caption({
   image,
-  className = "mt-3 text-sm text-ink-soft",
+  className = "mt-3 text-meta text-ink-soft",
 }: {
   image?: SanityImage | null;
   className?: string;

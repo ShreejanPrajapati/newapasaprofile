@@ -8,7 +8,7 @@ export function ArticleTOC({ body }: { body?: PortableTextBlock[] }) {
 
   return (
     <nav aria-labelledby="toc-heading">
-      <h2 id="toc-heading" className="text-lg tracking-normal">
+      <h2 id="toc-heading" className="text-subhead">
         In this article
       </h2>
       <ol className="mt-2 border-t border-line pt-2">
@@ -20,7 +20,7 @@ export function ArticleTOC({ body }: { body?: PortableTextBlock[] }) {
             <a
               href={`#${heading.id}`}
               lang={textLang(heading.text)}
-              className="block py-1 leading-snug underline-offset-4 hover:text-red hover:underline"
+              className="block py-1 leading-snug underline-offset-4 hover:text-brick hover:underline"
             >
               {heading.text}
             </a>

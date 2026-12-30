@@ -24,22 +24,21 @@ export function ProjectCard({
   const title = formatTitle(project.title);
 
   return (
-    <article className="group relative">
-      <div className="relative aspect-video overflow-hidden bg-haku">
+    <article className="reveal group relative">
+      <div className="relative aspect-video overflow-hidden bg-timber">
         <ProjectThumbnail
           sources={getProjectImageSources(project)}
           alt=""
           sizes={
             isLead
-              ? "(min-width: 88rem) 860px, (min-width: 64rem) 64vw, 100vw"
-              : "(min-width: 88rem) 420px, (min-width: 64rem) 31vw, (min-width: 40rem) 48vw, 100vw"
+              ? "(min-width: 82rem) 800px, (min-width: 64rem) 64vw, 100vw"
+              : "(min-width: 82rem) 390px, (min-width: 64rem) 31vw, (min-width: 40rem) 48vw, 100vw"
           }
           priority={priority}
           blurDataURL={project.coverImage?.asset?.metadata?.lqip}
         />
         {project.youtubeUrl && (
-          <span className="absolute bottom-0 right-0 bg-haku px-2.5 py-1 text-[0.9375rem] font-semibold leading-tight text-white transition-colors group-hover:bg-red">
-            <span aria-hidden="true">▶ </span>
+          <span className="absolute bottom-0 right-0 bg-timber px-2.5 py-1 text-meta leading-tight text-ink-invert transition-colors group-hover:bg-brick">
             <span className="sr-only">Video, </span>
             {formatDuration(project.durationSeconds) || "Video"}
           </span>
@@ -48,20 +47,20 @@ export function ProjectCard({
       <Heading
         lang={textLang(title)}
         className={cn(
-          "mt-4 leading-tight",
-          isLead ? "text-heading" : "text-xl"
+          "mt-5",
+          isLead ? "text-heading" : "text-subhead"
         )}
       >
         <Link
           href={`/work/${project.slug}`}
-          className="card-link underline-offset-4 group-hover:underline"
+          className="card-link decoration-1 underline-offset-[0.2em] group-hover:underline"
         >
           {title}
         </Link>
       </Heading>
       <p
         className={cn(
-          "mt-1.5 text-[0.9375rem]",
+          "mt-1.5 text-meta",
           invert ? "text-ink-invert-soft" : "text-ink-soft"
         )}
       >

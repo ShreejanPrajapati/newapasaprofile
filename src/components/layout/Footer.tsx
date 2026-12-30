@@ -45,11 +45,11 @@ export function Footer({
   ].filter((group) => group.links.length > 0);
 
   return (
-    <footer className="on-dark border-t-[0.625rem] border-red bg-haku text-ink-invert">
+    <footer className="on-dark bg-timber text-ink-invert">
       <Container className="py-16 sm:py-20">
         <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="type-display max-w-[24ch] text-balance text-heading font-bold">
+            <p className="max-w-[24ch] text-balance font-serif text-heading">
               {settings?.tagline || SITE_TAGLINE}
             </p>
             <p className="mt-5 max-w-[52ch] text-ink-invert-soft">
@@ -73,7 +73,7 @@ export function Footer({
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:col-span-6">
             {groups.map((group) => (
               <nav key={group.section} aria-label={group.section}>
-                <h2 className="text-base font-semibold tracking-normal text-ink-invert-soft">
+                <h2 className="font-sans text-meta tracking-normal text-ink-invert-soft">
                   {group.section}
                 </h2>
                 <ul className="mt-2">
@@ -94,7 +94,7 @@ export function Footer({
           </div>
         </div>
 
-        <p className="mt-16 border-t border-haku-line pt-6 text-[0.9375rem] text-ink-invert-soft">
+        <p className="mt-16 border-t border-timber-line pt-6 text-meta text-ink-invert-soft">
           © {new Date().getFullYear()} {siteName}
           {settings?.location ? `, ${settings.location}` : ""}
         </p>

@@ -8,19 +8,19 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
-/** Black opening band shared by every top-level page. */
+/** Opening of every top-level page, centred like the title page of a book. */
 export function PageHeader({ title, intro, children }: PageHeaderProps) {
   return (
-    <header className="on-dark patasi-edge bg-haku text-ink-invert">
-      <Container className="grid gap-x-12 gap-y-6 pb-12 pt-16 sm:pb-16 sm:pt-24 lg:grid-cols-12 lg:items-end">
+    <header>
+      <Container className="pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
         <h1
           lang={textLang(title)}
-          className="type-display text-display lg:col-span-7"
+          className="mx-auto max-w-[20ch] text-display"
         >
           {title}
         </h1>
         {intro && (
-          <p className="max-w-[52ch] text-lede text-ink-invert-soft lg:col-span-5">
+          <p className="mx-auto mt-5 max-w-[56ch] text-balance text-lede text-ink-soft">
             {intro}
           </p>
         )}

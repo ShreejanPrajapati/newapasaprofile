@@ -13,7 +13,7 @@ export function Breadcrumbs({
   return (
     <nav aria-label="Breadcrumb">
       <ol className={cn(
-          "flex flex-wrap items-center gap-x-2 text-[0.9375rem]",
+          "flex flex-wrap items-center gap-x-2 text-meta",
           invert ? "text-ink-invert-soft" : "text-ink-soft"
         )}>
         {items.slice(0, -1).map((item, index) => (

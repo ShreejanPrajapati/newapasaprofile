@@ -54,7 +54,7 @@ export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
         aria-expanded={open}
         aria-controls="mobile-nav-menu"
         onClick={() => setOpen((value) => !value)}
-        className="-mr-2 inline-flex min-h-12 items-center gap-2 px-2 font-semibold"
+        className="-mr-2 inline-flex min-h-12 items-center gap-2 px-2 font-medium"
       >
         {open ? (
           <X className="size-6" aria-hidden="true" />
@@ -68,17 +68,17 @@ export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
         id="mobile-nav-menu"
         aria-label="Main"
         hidden={!open}
-        className="on-dark absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-haku px-5 pb-12 pt-4 text-ink-invert sm:px-8"
+        className="animate-open absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper px-5 pb-12 pt-4 sm:px-8"
       >
         <ul>
           {items.map((item) => (
-            <li key={item.id} className="border-b border-haku-line">
+            <li key={item.id} className="border-b border-line">
               <NavLink
                 href={item.href}
                 openInNewTab={item.openInNewTab}
                 current={isNavItemActive(item, pathname)}
                 onClick={close}
-                className="type-display block py-3 text-3xl font-bold aria-[current=page]:text-red-invert"
+                className="block py-3.5 font-serif text-heading aria-[current=page]:text-brick"
               >
                 {item.label}
               </NavLink>
@@ -91,7 +91,7 @@ export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
                         openInNewTab={child.openInNewTab}
                         current={pathname === child.href}
                         onClick={close}
-                        className="block py-2.5 text-lg text-ink-invert-soft aria-[current=page]:text-red-invert"
+                        className="block py-2.5 text-lg text-ink-soft aria-[current=page]:text-brick"
                       >
                         {child.label}
                       </NavLink>

@@ -60,7 +60,7 @@ function createComponents(headingIds: Map<string, string>): PortableTextComponen
             />
             <Caption
               image={image}
-              className="mt-3 font-sans text-sm text-ink-soft"
+              className="mt-3 font-sans text-meta text-ink-soft"
             />
           </figure>
         );
@@ -87,13 +87,13 @@ function createComponents(headingIds: Map<string, string>): PortableTextComponen
       callout: ({ value }) => (
         <aside
           className={cn(
-            "bg-tint px-6 py-5 font-sans text-base",
+            "bg-parchment px-6 py-5 font-sans text-base",
             value?.tone !== "note" &&
               value?.tone !== "context" &&
-              "border-t-4 border-red"
+              "border-t-2 border-brick"
           )}
         >
-          {value?.title && <p className="font-semibold">{value.title}</p>}
+          {value?.title && <p className="font-medium">{value.title}</p>}
           <p>{value?.content}</p>
         </aside>
       ),

@@ -16,10 +16,10 @@ export function Header({ settings, navItems }: HeaderProps) {
   const siteName = settings?.siteName || SITE_NAME;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
+    <header className="site-header sticky top-0 z-40 border-b border-line bg-paper">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:font-medium focus:text-paper"
       >
         Skip to content
       </a>
@@ -35,9 +35,9 @@ export function Header({ settings, navItems }: HeaderProps) {
             width={112}
             sizes="56px"
             priority
-            className="size-12 lg:size-14"
+            className="site-logo size-12 lg:size-14"
           />
-          <span className="type-display text-2xl font-bold leading-none">
+          <span className="font-serif text-2xl leading-none">
             {siteName}
           </span>
         </Link>

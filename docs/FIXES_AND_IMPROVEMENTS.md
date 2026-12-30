@@ -1,5 +1,7 @@
 # Fixes and improvements
 
+This records the first redesign, which is live. The later classical redesign (`redesign/classical-editorial`) replaces its look, not its behaviour; see `DESIGN_SYSTEM.md` and `FINAL_QA_REPORT.md`.
+
 Branch `redesign/editorial-overhaul`, from `750b49a`. IDs refer to `PROJECT_AUDIT_REPORT.md`. "Browser" means a scripted Chrome check against the local production build; "code" means the change was reviewed but not exercised.
 
 ## Security
@@ -50,8 +52,10 @@ C1 to C3 and D1: shared components replace repeated markup; unused modules remov
 - [x] Audit, redesign, functional fixes, SEO, accessibility, performance
 - [x] Lint, typecheck, build, browser regression, Lighthouse
 - [ ] **Owner:** delete or move the existing contact inquiry in Sanity (S1)
-- [ ] **Owner:** review and deploy the branch
-- [ ] **Owner:** after deploying, send one contact message and publish one CMS change to test delivery and revalidation
+- [x] Reviewed and deployed
+- [x] One contact message sent on the live site: accepted, not publicly readable
+- [ ] **Owner:** confirm that message arrived in the inbox and Studio
+- [ ] **Owner:** set `SANITY_REVALIDATE_SECRET` in Vercel; until then edits appear within about a minute instead of at once
 - [ ] **Owner:** add `"page"` to the Sanity webhook filter
 - [ ] Upgrade Sanity 3 to 7 and Next 15 to 16 to clear the remaining advisories
 

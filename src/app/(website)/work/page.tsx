@@ -81,7 +81,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
         intro="Documentaries, photographic essays, architectural surveys, and community-led heritage walks across the Kathmandu Valley."
       />
 
-      <Container className="pb-20 pt-8 sm:pb-28">
+      <Container className="pb-section pt-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <FilterLinks
             label="Filter by type"
@@ -106,13 +106,13 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
           />
         </div>
 
-        <p role="status" className="mt-6 text-ink-soft">
+        <p role="status" className="mt-5 text-ink-soft">
           {search &&
             `${pagination.total} ${pagination.total === 1 ? "result" : "results"} for “${search}”`}
         </p>
 
         {projects.length === 0 ? (
-          <div className="mt-6">
+          <div className="mt-8">
             <EmptyState
               title="Nothing matches that search"
               description="Try a festival, place, or person's name, or browse everything we have made."
@@ -121,7 +121,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => {
               const isLead = hasLead && index === 0;
               return (

@@ -17,9 +17,9 @@ export function SectionHeading({
   invert = false,
 }: SectionHeadingProps) {
   return (
-    <div className="flex flex-col gap-x-12 gap-y-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="reveal flex flex-col gap-x-12 gap-y-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h2 className="type-display text-title">{title}</h2>
+        <h2 className="text-title">{title}</h2>
         {description && (
           <p
             className={cn(

@@ -21,19 +21,21 @@ export function CollaborationCard({
     (PARTNER_TYPE_LABELS[collab.partnerType] || collab.partnerType);
 
   return (
-    <article className="group relative">
+    <article className="reveal group relative">
       {photo ? (
-        <CmsImage
-          image={photo}
-          fallbackAlt=""
-          width={1200}
-          ratio={3 / 2}
-          sizes="(min-width: 88rem) 640px, (min-width: 48rem) 46vw, 92vw"
-          className="h-auto w-full"
-        />
+        <div className="overflow-hidden">
+          <CmsImage
+            image={photo}
+            fallbackAlt=""
+            width={1200}
+            ratio={3 / 2}
+            sizes="(min-width: 82rem) 590px, (min-width: 48rem) 46vw, 92vw"
+            className="card-image h-auto w-full"
+          />
+        </div>
       ) : (
         collab.logo?.asset && (
-          <div className="flex aspect-[3/2] items-center justify-center border border-line bg-paper p-10">
+          <div className="flex aspect-[3/2] items-center justify-center border border-line bg-field p-10">
             <CmsImage
               image={collab.logo}
               fallbackAlt=""
@@ -44,7 +46,7 @@ export function CollaborationCard({
           </div>
         )
       )}
-      <p className="mt-5 text-[0.9375rem] text-ink-soft">
+      <p className="mt-5 text-meta text-ink-soft">
         {[collab.partnerName, type, formatDate(collab.date)]
           .filter(Boolean)
           .join(", ")}
@@ -55,7 +57,7 @@ export function CollaborationCard({
       >
         <Link
           href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
-          className="card-link underline-offset-4 group-hover:underline"
+          className="card-link decoration-1 underline-offset-[0.2em] group-hover:underline"
         >
           {collab.projectTitle}
         </Link>

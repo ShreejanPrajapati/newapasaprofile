@@ -1,6 +1,33 @@
 # Final QA report
 
-30 December 2026, branch `redesign/editorial-overhaul`, local production build (`next build`, `next start`) with live Sanity content. Nothing has been deployed.
+## Classical redesign
+
+30 December 2026, branch `redesign/classical-editorial`, local production build with live Sanity content. Not deployed.
+
+| Check | Result |
+|---|---|
+| ESLint, TypeScript, production build | Pass |
+| 13 routes at nine widths, 320 to 1680 px (117 loads) | No horizontal overflow, broken images or failed requests |
+| axe-core at 375 and 1280 px | 0 violations |
+| 40 interaction checks | Pass |
+| Scroll reveals on Home, and at the end of six pages | All content fully visible once scrolled to |
+
+Lighthouse, one run per page. "Live" is the median recorded for the previous redesign below.
+
+| Page | Perf | A11y | Best practices | SEO | LCP (live) | CLS | Fonts (live) |
+|---|---|---|---|---|---|---|---|
+| Home | 100 | 100 | 96 | 100 | 0.91 s (1.66) | 0 | 110 KB (277) |
+| Work | 100 | 100 | 96 | 100 | 1.36 s (1.36) | 0 | 119 KB (301) |
+| Article | 100 | 100 | 96 | 100 | 1.81 s (1.81) | 0 | 62 KB (159) |
+| Home, desktop | 100 | 100 | 96 | 100 | 0.49 s (0.47) | 0.004 | 110 KB (277) |
+
+Not tested: Safari, Firefox, physical devices, screen readers, and contact delivery from this branch (its code is unchanged apart from styling).
+
+## Previous redesign
+
+Deployed to production on 30 December 2026. After deployment, one labelled contact message was sent: the API accepted it and it was not publicly readable. Its arrival in the inbox and Studio has not been confirmed. The rest of this report describes the state before that deployment.
+
+30 December 2026, branch `redesign/editorial-overhaul`, local production build (`next build`, `next start`) with live Sanity content.
 
 ## Results
 

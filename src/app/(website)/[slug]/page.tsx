@@ -63,21 +63,23 @@ export default async function CustomPageRoute({
       />
       {customJsonLd && <JsonLd data={customJsonLd} />}
       <PageHeader title={page.title} intro={page.subtitle} />
-      <Container size="reading" className="py-16 sm:py-24">
+      <Container size="reading" className="pb-section pt-4">
         {page.coverImage?.asset && (
           <figure className="mb-12">
-            <CmsImage
-              image={page.coverImage}
-              fallbackAlt={page.title}
-              width={1600}
-              sizes="(min-width: 56rem) 800px, 92vw"
-              priority
-              className="h-auto max-h-[85vh] w-full object-contain object-left"
-            />
+            <div className="window">
+              <CmsImage
+                image={page.coverImage}
+                fallbackAlt={page.title}
+                width={1600}
+                sizes="(min-width: 52rem) 736px, 92vw"
+                priority
+                className="h-auto w-full"
+              />
+            </div>
             <Caption image={page.coverImage} />
           </figure>
         )}
-        <div className="max-w-[42.5rem]">
+        <div className="max-w-measure">
           <ArticleBody body={page.content} />
         </div>
       </Container>

@@ -31,7 +31,7 @@ export function ProjectThumbnail({
       placeholder={blurDataURL ? "blur" : "empty"}
       blurDataURL={blurDataURL}
       onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
-      className="object-cover"
+      className="card-image object-cover"
     />
   );
 }

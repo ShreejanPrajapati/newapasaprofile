@@ -14,7 +14,7 @@ export function CollaborationSection({
   collaborations,
 }: CollaborationSectionProps) {
   return (
-    <section className="bg-tint py-20 sm:py-28">
+    <section className="bg-parchment py-section">
       <Container>
         <SectionHeading
           title={homepage?.collaborationHeading || "Selected collaborations"}
@@ -26,7 +26,7 @@ export function CollaborationSection({
           actionHref="/collaborations"
         />
         {collaborations.length > 0 && (
-          <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
+          <div className="mt-12 grid gap-x-10 gap-y-14 md:grid-cols-2">
             {collaborations.slice(0, 2).map((collab) => (
               <CollaborationCard
                 key={collab._id}

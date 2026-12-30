@@ -16,7 +16,7 @@ export function Container({
     <div
       className={cn(
         "mx-auto w-full px-5 sm:px-8 lg:px-12",
-        size === "reading" ? "max-w-[56rem]" : "max-w-[88rem]",
+        size === "reading" ? "max-w-reading" : "max-w-page",
         className
       )}
     >

@@ -93,7 +93,7 @@ export default async function ArticleDetailPage({
       {customJsonLd && <JsonLd data={customJsonLd} />}
 
       <article>
-        <Container className="pb-16 pt-8 sm:pb-24">
+        <Container className="pb-section pt-8">
           <Breadcrumbs items={breadcrumbs} />
           <header
             className={cn(
@@ -104,18 +104,18 @@ export default async function ArticleDetailPage({
             <div className={isPortrait ? "md:col-span-7" : "max-w-[60rem]"}>
               <h1
                 lang={textLang(article.title)}
-                className="type-display text-title"
+                className="text-title"
               >
                 {formatTitle(article.title)}
               </h1>
               {article.excerpt && (
-                <p className="mt-5 max-w-[56ch] font-serif text-lede text-ink-soft">
+                <p className="mt-5 max-w-[56ch] text-lede text-ink-soft">
                   {article.excerpt}
                 </p>
               )}
               <p className="mt-6">
                 {article.author?.name && (
-                  <span className="font-semibold">
+                  <span className="font-medium">
                     By {article.author.name}
                   </span>
                 )}
@@ -143,30 +143,32 @@ export default async function ArticleDetailPage({
                     : undefined
                 }
               >
-                <CmsImage
-                  image={article.coverImage}
-                  fallbackAlt={article.title}
-                  width={isPortrait ? 1000 : 1800}
-                  sizes={
-                    isPortrait
-                      ? "(min-width: 48rem) 460px, 92vw"
-                      : "(min-width: 88rem) 1312px, 92vw"
-                  }
-                  priority
-                  className="h-auto w-full"
-                />
+                <div className="window">
+                  <CmsImage
+                    image={article.coverImage}
+                    fallbackAlt={article.title}
+                    width={isPortrait ? 1000 : 1800}
+                    sizes={
+                      isPortrait
+                        ? "(min-width: 48rem) 460px, 92vw"
+                        : "(min-width: 82rem) 1216px, 92vw"
+                    }
+                    priority
+                    className="h-auto w-full"
+                  />
+                </div>
                 <Caption image={article.coverImage} />
               </figure>
             )}
           </header>
 
-          <div className="mt-14 grid gap-x-12 gap-y-10 border-t border-line pt-10 sm:mt-20 lg:grid-cols-12">
+          <div className="mt-14 grid gap-x-12 gap-y-10 border-t border-line pt-10 sm:mt-section lg:grid-cols-12">
             <aside className="lg:col-span-4">
               <div className="lg:sticky lg:top-28 lg:max-w-xs">
                 <ArticleTOC body={article.body} />
               </div>
             </aside>
-            <div className="min-w-0 max-w-[42.5rem] lg:col-span-8">
+            <div className="min-w-0 max-w-measure lg:col-span-8">
               <ArticleBody body={article.body} />
 
               {article.references && article.references.length > 0 && (
@@ -174,7 +176,7 @@ export default async function ArticleDetailPage({
                   aria-labelledby="references-heading"
                   className="mt-16 border-t border-line pt-8"
                 >
-                  <h2 id="references-heading" className="text-2xl">
+                  <h2 id="references-heading" className="text-heading">
                     References and sources
                   </h2>
                   <ol className="mt-4 list-decimal space-y-3 pl-5">
@@ -185,7 +187,7 @@ export default async function ArticleDetailPage({
                             href={ref.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-red underline underline-offset-4 hover:text-red-dark"
+                            className="text-brick underline underline-offset-4 hover:text-brick-dark"
                           >
                             {ref.title}
                           </a>
@@ -221,7 +223,7 @@ export default async function ArticleDetailPage({
 
               {article.author?.bio && (
                 <section className="mt-12 border-t border-line pt-6">
-                  <h2 className="text-xl">About {article.author.name}</h2>
+                  <h2 className="text-subhead">About {article.author.name}</h2>
                   <p className="mt-2 text-ink-soft">{article.author.bio}</p>
                 </section>
               )}

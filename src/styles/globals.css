@@ -5,34 +5,56 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-white: #ffffff;
-  --color-black: #000000;
 
-  --color-haku: #141211; /* black of the haku patasi: hero, films, footer */
-  --color-haku-line: #3a3533;
-  --color-paper: #ffffff;
-  --color-tint: #f3f2f1;
-  --color-ink: #1b1918;
-  --color-ink-soft: #5c5653;
-  --color-ink-invert: #f7f5f4;
-  --color-ink-invert-soft: #b9b2ae;
-  --color-line: #dcd9d7;
-  --color-line-strong: #857e7a;
-  --color-red: #c4161c;
-  --color-red-dark: #9c0f14;
-  --color-red-invert: #ff7a70;
+  /* Named after what a Newa house and its books are made of. */
+  --color-paper: #faf7ef; /* lokta paper: page background */
+  --color-parchment: #f0eadc; /* alternate sections */
+  --color-field: #fffdf8; /* form inputs, logo plates */
+  --color-line: #ddd4c3; /* stone: rules */
+  --color-line-strong: #877b6b; /* input borders */
+  --color-ink: #26211c;
+  --color-ink-soft: #62594e;
+  --color-timber: #2b2019; /* carved sal wood: films, footer */
+  --color-timber-line: #4d3f34;
+  --color-ink-invert: #f5efe3;
+  --color-ink-invert-soft: #c3b6a5;
+  --color-brick: #8f3a29; /* dachi apa, the glazed facade brick: accent */
+  --color-brick-dark: #6f2b1e;
 
-  --font-sans: var(--font-anek), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), var(--font-devanagari), ui-serif, Georgia, serif;
+  --font-serif: var(--font-tiro), ui-serif, Georgia, serif;
+  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
 
-  --text-display: clamp(2.625rem, 1.35rem + 5.4vw, 6rem);
-  --text-display--line-height: 1;
-  --text-title: clamp(2.25rem, 1.6rem + 2.7vw, 4rem);
-  --text-title--line-height: 1.06;
-  --text-heading: clamp(1.75rem, 1.45rem + 1.25vw, 2.625rem);
-  --text-heading--line-height: 1.12;
-  --text-lede: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
-  --text-lede--line-height: 1.5;
+  --text-display: clamp(2.5rem, 1.75rem + 3.1vw, 4.5rem);
+  --text-display--line-height: 1.1;
+  --text-title: clamp(2rem, 1.6rem + 1.7vw, 3.125rem);
+  --text-title--line-height: 1.16;
+  --text-heading: clamp(1.625rem, 1.45rem + 0.75vw, 2.125rem);
+  --text-heading--line-height: 1.24;
+  --text-subhead: 1.375rem;
+  --text-subhead--line-height: 1.32;
+  --text-lede: clamp(1.1875rem, 1.13rem + 0.25vw, 1.3125rem);
+  --text-lede--line-height: 1.6;
+  --text-meta: 0.9375rem;
+  --text-meta--line-height: 1.5;
+
+  --spacing-section: clamp(4.5rem, 3.4rem + 4.4vw, 7.5rem);
+  --container-page: 82rem;
+  --container-film: 68rem;
+  --container-reading: 52rem;
+  --container-measure: 42.5rem;
+  --radius-*: initial; /* corners are square, like brick and timber */
+
+  --ease-gentle: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --default-transition-duration: 250ms;
+  --default-transition-timing-function: var(--ease-gentle);
+
+  --animate-open: open 250ms var(--ease-gentle);
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: translateY(-0.375rem);
+    }
+  }
 }
 
 @layer base {
@@ -46,7 +68,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -54,10 +76,19 @@
   h1,
   h2,
   h3 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
     text-wrap: balance;
     overflow-wrap: break-word;
+  }
+
+  /* Tiro has one weight; never let the browser fake a bold. */
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-synthesis-weight: none;
   }
 
   p {
@@ -67,23 +98,23 @@
   /* Vowel signs sit above and below the line, so Devanagari needs more room. */
   :is(h1, h2, h3):lang(ne),
   :is(h1, h2, h3) :lang(ne) {
-    line-height: 1.32;
+    line-height: 1.4;
     letter-spacing: 0;
   }
 
   ::selection {
-    background-color: var(--color-red);
-    color: var(--color-white);
+    background-color: var(--color-brick);
+    color: var(--color-paper);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-red);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-brick);
+    outline-offset: 4px;
   }
 
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-white);
+    outline-color: var(--color-ink-invert);
   }
 
   button:not(:disabled) {
@@ -92,15 +123,38 @@
 }
 
 @layer components {
-  /* Display headings are set slightly narrow, like the lettering in the logo. */
-  .type-display {
-    font-stretch: 86%;
-    letter-spacing: -0.03em;
+  /*
+   * The lead picture of a page sits between a lintel and a sill that run past
+   * its sides, as they do on a Newa window. One per page.
+   */
+  .window {
+    --overhang: 0.625rem;
+    position: relative;
+    padding-block: 0.875rem;
   }
-
-  /* The red border that finishes a haku patasi. Ends every black section. */
-  .patasi-edge {
-    border-bottom: 0.625rem solid var(--color-red);
+  .window::before,
+  .window::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--overhang) * -1);
+    height: 3px;
+    background-color: var(--color-brick);
+  }
+  .window::before {
+    top: 0;
+  }
+  .window::after {
+    bottom: 0;
+  }
+  .on-dark .window::before,
+  .on-dark .window::after {
+    background-color: var(--color-ink-invert-soft);
+  }
+  @media (min-width: 40rem) {
+    .window {
+      --overhang: 1.5rem;
+      padding-block: 1.25rem;
+    }
   }
 
   /* Inline text links that keep a 24px target. */
@@ -108,14 +162,15 @@
     display: inline-block;
     min-width: 1.5rem;
     padding-block: 0.25rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-thickness 150ms;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 250ms var(--ease-gentle);
   }
   .link:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
 
   /* Stretches a card's title link over the whole card: one link, one tab stop. */
@@ -125,11 +180,21 @@
     inset: 0;
   }
 
+  /* Pictures in cards move slightly closer when the card is pointed at. */
+  .card-image {
+    transition: transform 700ms var(--ease-gentle);
+  }
+  @media (hover: hover) {
+    .group:hover .card-image {
+      transform: scale(1.02);
+    }
+  }
+
   .field {
     width: 100%;
     min-height: 3rem;
     border: 1px solid var(--color-line-strong);
-    background-color: var(--color-paper);
+    background-color: var(--color-field);
     padding: 0.625rem 0.875rem;
     color: var(--color-ink);
   }
@@ -142,36 +207,39 @@
     outline-offset: 0;
   }
   .field[aria-invalid="true"] {
-    border-color: var(--color-red);
-    outline-color: var(--color-red);
+    border-color: var(--color-brick);
+    outline-color: var(--color-brick);
   }
 
   /* Long-form reading: articles, film notes, CMS pages. */
   .prose {
-    font-family: var(--font-serif);
-    font-size: 1.1875rem;
-    line-height: 1.7;
+    font-size: 1.125rem;
+    line-height: 1.75;
     overflow-wrap: break-word;
   }
   .prose > * + * {
-    margin-top: 1.4em;
-  }
-  .prose :is(h2, h3) {
-    font-family: var(--font-sans);
-    line-height: 1.2;
+    margin-top: 1.35em;
   }
   .prose h2 {
     margin-top: 2em;
     font-size: 1.875rem;
+    line-height: 1.25;
   }
   .prose h3 {
     margin-top: 1.8em;
-    font-size: 1.375rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-size: 1.4375rem;
+    line-height: 1.3;
   }
   .prose :is(h2, h3) + * {
     margin-top: 0.65em;
+  }
+  .prose strong {
+    font-weight: 600;
+  }
+  /* Mukta has no italic; Tiro's is a true one. */
+  .prose em {
+    font-family: var(--font-tiro-italic), var(--font-serif);
+    font-style: italic;
   }
   .prose :is(ul, ol) {
     padding-left: 1.4em;
@@ -186,29 +254,89 @@
     margin-top: 0.5em;
   }
   .prose li::marker {
-    color: var(--color-red);
+    color: var(--color-brick);
   }
   .prose a {
-    color: var(--color-red);
+    color: var(--color-brick);
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
   .prose a:hover {
-    color: var(--color-red-dark);
-    text-decoration-thickness: 2px;
+    color: var(--color-brick-dark);
   }
   .prose blockquote {
+    font-family: var(--font-serif);
     font-size: 1.5rem;
-    font-style: italic;
-    line-height: 1.45;
-    padding-left: 1.25rem;
-    border-left: 0.25rem solid var(--color-red);
+    line-height: 1.5;
+    padding-left: 1.5rem;
+    border-left: 3px solid var(--color-brick);
   }
 }
 
+/*
+ * Motion. CSS only, so nothing is ever hidden waiting for JavaScript. Browsers
+ * without scroll timelines simply show the finished state.
+ */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* A new page settles in. It starts part-visible so reading is never held up. */
+  .page-enter {
+    animation: page-enter 400ms var(--ease-gentle);
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0.35;
+    }
+  }
+
+  /* Lintel and sill are laid from the centre outwards. */
+  .window::before,
+  .window::after {
+    animation: lay 900ms var(--ease-gentle) 150ms backwards;
+  }
+  @keyframes lay {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 7rem;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+    }
+
+    /* The header rule appears, and the logo settles, once the page moves. */
+    .site-header,
+    .site-logo {
+      animation: header-rule linear both;
+      animation-timeline: scroll();
+      animation-range: 0 5rem;
+    }
+    .site-logo {
+      animation-name: logo-settle;
+    }
+    @keyframes header-rule {
+      from {
+        border-color: transparent;
+      }
+    }
+    @keyframes logo-settle {
+      to {
+        transform: scale(0.86);
+      }
+    }
   }
 }
 

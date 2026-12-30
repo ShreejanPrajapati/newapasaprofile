@@ -42,7 +42,7 @@ export function VideoEmbed({
 
   return (
     <figure>
-      <div className="on-dark relative aspect-video bg-haku">
+      <div className="on-dark relative aspect-video overflow-hidden bg-timber">
         {playing ? (
           <iframe
             ref={iframeRef}
@@ -68,10 +68,10 @@ export function VideoEmbed({
                 ]
               }
               alt=""
-              sizes="(min-width: 72rem) 1056px, 100vw"
+              sizes="(min-width: 68rem) 992px, 100vw"
               priority={priority}
             />
-            <span className="absolute bottom-0 left-0 flex min-h-14 items-center gap-2.5 bg-red px-5 text-lg font-semibold text-white transition-colors group-hover:bg-red-dark sm:min-h-16 sm:px-7">
+            <span className="absolute bottom-0 left-0 flex min-h-14 items-center gap-2.5 bg-brick px-5 text-lg font-medium text-paper transition-colors group-hover:bg-brick-dark sm:min-h-16 sm:px-7">
               <Play className="size-5 fill-current" aria-hidden="true" />
               Play
             </span>
@@ -79,7 +79,7 @@ export function VideoEmbed({
         )}
       </div>
       {caption && (
-        <figcaption className="mt-3 font-sans text-sm text-ink-soft">
+        <figcaption className="mt-3 text-meta text-ink-soft">
           {caption}
         </figcaption>
       )}

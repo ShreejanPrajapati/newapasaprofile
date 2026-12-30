@@ -26,9 +26,9 @@ export function FilterLinks({
               scroll={false}
               aria-current={option.active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center border-b-[3px] border-t-[3px] border-t-transparent font-semibold transition-colors",
+                "inline-flex min-h-11 items-center border-b-2 border-t-2 border-t-transparent font-medium transition-colors",
                 option.active
-                  ? "border-b-red text-ink"
+                  ? "border-b-brick text-ink"
                   : "border-b-transparent text-ink-soft hover:border-b-line-strong hover:text-ink"
               )}
             >

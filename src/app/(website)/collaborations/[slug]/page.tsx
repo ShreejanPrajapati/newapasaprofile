@@ -67,7 +67,7 @@ export default async function CollaborationDetailPage({
   const customJsonLd = parseStructuredData(collab.seo?.structuredData);
 
   return (
-    <Container size="reading" className="pb-20 pt-8 sm:pb-28">
+    <Container size="reading" className="pb-section pt-8">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       {customJsonLd && <JsonLd data={customJsonLd} />}
       <Breadcrumbs items={breadcrumbs} />
@@ -83,7 +83,7 @@ export default async function CollaborationDetailPage({
           />
           <h1
             lang={textLang(collab.projectTitle)}
-            className="type-display text-title"
+            className="text-title"
           >
             {collab.projectTitle}
           </h1>
@@ -101,21 +101,23 @@ export default async function CollaborationDetailPage({
 
         {collab.featuredImage?.asset && (
           <figure className="mt-10">
-            <CmsImage
-              image={collab.featuredImage}
-              fallbackAlt={collab.projectTitle}
-              width={1600}
-              sizes="(min-width: 56rem) 800px, 92vw"
-              priority
-              className="h-auto max-h-[85vh] w-full object-contain object-left"
-            />
+            <div className="window">
+              <CmsImage
+                image={collab.featuredImage}
+                fallbackAlt={collab.projectTitle}
+                width={1600}
+                sizes="(min-width: 52rem) 736px, 92vw"
+                priority
+                className="h-auto w-full"
+              />
+            </div>
             <Caption image={collab.featuredImage} />
           </figure>
         )}
 
         <p
           lang={textLang(collab.description)}
-          className="mt-10 max-w-[42.5rem] whitespace-pre-line font-serif text-lede"
+          className="mt-10 max-w-measure whitespace-pre-line text-lede"
         >
           {collab.description}
         </p>

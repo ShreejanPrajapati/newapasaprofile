@@ -28,8 +28,8 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
               width={1400}
               sizes={
                 photos.length > 1
-                  ? "(min-width: 56rem) 400px, (min-width: 40rem) 46vw, 92vw"
-                  : "(min-width: 56rem) 800px, 92vw"
+                  ? "(min-width: 52rem) 356px, (min-width: 40rem) 46vw, 92vw"
+                  : "(min-width: 52rem) 736px, 92vw"
               }
               className="h-auto w-full"
             />

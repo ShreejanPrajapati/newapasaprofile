@@ -12,7 +12,7 @@ An independent cultural media, documentary archive, and editorial publication de
 ## Architecture & Stack
 
 - **Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide React
-- **Typography:** Anek Latin (headings, UI), Newsreader (reading text), Noto Sans Devanagari (Nepali and Nepal Bhasa). See `docs/DESIGN_SYSTEM.md`
+- **Typography:** Tiro Devanagari Hindi (headings), Mukta (body, UI). Both cover Latin and Devanagari. See `docs/DESIGN_SYSTEM.md`
 - **CMS:** Sanity v3 (`next-sanity`, Sanity Studio, Portable Text, Sanity Image Pipeline)
 - **Validation:** Zod (client & server validation on `/api/contact`)
 - **Hosting:** Vercel + Sanity Cloud

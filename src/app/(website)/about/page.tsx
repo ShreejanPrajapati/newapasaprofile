@@ -32,12 +32,12 @@ function TitledList({
 }) {
   if (!items?.length) return null;
   return (
-    <section className="mt-20 grid gap-x-12 gap-y-6 border-t border-ink pt-8 lg:grid-cols-12">
-      <h2 className="text-heading lg:col-span-4">{title}</h2>
+    <section className="mt-section grid gap-x-12 gap-y-6 border-t border-line pt-10 lg:grid-cols-12">
+      <h2 className="text-title lg:col-span-4">{title}</h2>
       <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-8">
         {items.map((item) => (
           <div key={item.title}>
-            <dt className="text-xl font-semibold">{item.title}</dt>
+            <dt className="font-serif text-subhead">{item.title}</dt>
             <dd className="mt-1.5 text-ink-soft">{item.description}</dd>
           </div>
         ))}
@@ -71,16 +71,16 @@ export default async function AboutPage() {
         }
       />
 
-      <Container className="py-20 sm:py-28">
+      <Container className="pb-section pt-4 sm:pt-8">
         <section className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
-          <h2 className="text-heading lg:col-span-4">
+          <h2 className="text-title lg:col-span-4">
             {about?.storyHeading || "Our story"}
           </h2>
-          <div className="max-w-[42.5rem] lg:col-span-8">
+          <div className="max-w-measure lg:col-span-8">
             {about?.ourStory?.length ? (
               <ArticleBody body={about.ourStory} />
             ) : (
-              <p className="font-serif text-2xl leading-snug sm:text-3xl sm:leading-snug">
+              <p className="font-serif text-subhead leading-relaxed">
                 Newa Pasa was established to document the living heritage of the
                 Kathmandu Valley, its architecture, festivals, language,
                 culinary traditions, and community histories, with editorial
@@ -90,16 +90,16 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <div className="mt-20 grid gap-x-12 gap-y-10 border-t border-ink pt-8 md:grid-cols-2">
+        <div className="mt-section grid gap-x-12 gap-y-10 border-t border-line pt-10 md:grid-cols-2">
           <section>
-            <h2 className="text-heading">Mission</h2>
+            <h2 className="text-title">Mission</h2>
             <p className="mt-3 max-w-[56ch] text-lede">
               {about?.mission ||
                 "To research, document, and archive Newa cultural practices, oral histories, and heritage spaces for present and future generations."}
             </p>
           </section>
           <section>
-            <h2 className="text-heading">Vision</h2>
+            <h2 className="text-title">Vision</h2>
             <p className="mt-3 max-w-[56ch] text-lede">
               {about?.vision ||
                 "A living, accessible digital archive where Newa heritage is understood, respected, and carried forward across generations."}
@@ -110,9 +110,9 @@ export default async function AboutPage() {
         <TitledList title="What we do" items={about?.whatWeDo} />
 
         {about?.approach && about.approach.length > 0 && (
-          <section className="mt-20 grid gap-x-12 gap-y-6 border-t border-ink pt-8 lg:grid-cols-12">
-            <h2 className="text-heading lg:col-span-4">How we document</h2>
-            <div className="max-w-[42.5rem] lg:col-span-8">
+          <section className="mt-section grid gap-x-12 gap-y-6 border-t border-line pt-10 lg:grid-cols-12">
+            <h2 className="text-title lg:col-span-4">How we document</h2>
+            <div className="max-w-measure lg:col-span-8">
               <ArticleBody body={about.approach} />
             </div>
           </section>
@@ -121,7 +121,7 @@ export default async function AboutPage() {
         <TitledList title="Our values" items={about?.values} />
       </Container>
 
-      <section className="bg-tint py-20 sm:py-28">
+      <section className="bg-parchment py-section">
         <Container>
           {team.length > 0 && (
             <>

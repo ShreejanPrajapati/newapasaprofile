@@ -50,7 +50,7 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
         title="Our team"
         intro="The writers, filmmakers, photographers, and researchers documenting Newa heritage across the Kathmandu Valley."
       />
-      <Container className="py-16 sm:py-24">
+      <Container className="pb-section pt-4">
         {members.length === 0 ? (
           <EmptyState
             title="Team profiles are on their way"
