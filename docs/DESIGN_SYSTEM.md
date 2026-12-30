@@ -1,57 +1,59 @@
 # Design system
 
-Tokens live in `src/styles/globals.css`. Tailwind's default palette and radii are switched off, so only the colours below exist as utilities.
+Tokens live in `src/styles/globals.css`. Tailwind's default palette and radii are switched off, so only the colours and radii below exist as utilities.
 
 ## Idea
 
-The site should read like a printed cultural journal: warm paper, a classical serif, generous margins and the photographs. The palette is named after what a Newa house and its books are made of.
+The pictures lead. Every main page opens on a wide frame from one of Newa Pasa's own films, and the homepage offers films and articles by interest through picture tiles. Around them the interface is plain: white pages, dark brown, the red of the logo, and rounded cards. The direction follows two sites the team chose as references, explorethimi.com and bhaktapur.com; the colours, pictures and words are Newa Pasa's own.
 
-One element is allowed to be memorable. The lead picture of a page sits between two lines that run past its sides, as the lintel and sill do on a Newa window (`.window`). Use it once per page. There are no gradients, shadows, rounded corners, patterns or decorative icons.
+Gradients are used only to keep text readable on pictures (`.photo-shade`, `.tile-shade`). There are no shadows, patterns or decorative icons.
 
 ## Colour
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `paper` | `#faf7ef` | Page background | |
-| `parchment` | `#f0eadc` | Alternate sections | |
-| `field` | `#fffdf8` | Form inputs, logo plates | |
-| `timber` | `#2b2019` | Featured work, film pages, footer | |
-| `ink` | `#26211c` | Text | 14.9:1 on paper |
-| `ink-soft` | `#62594e` | Secondary text | 6.4:1 on paper, 5.7:1 on parchment |
-| `ink-invert` | `#f5efe3` | Text on timber | 13.9:1 |
-| `ink-invert-soft` | `#c3b6a5` | Secondary text on timber | 8.0:1 |
-| `brick` / `brick-dark` | `#8f3a29` / `#6f2b1e` | Primary button, current item, errors, links in prose | 7.0:1 on paper |
-| `line` / `line-strong` | `#ddd4c3` / `#877b6b` | Rules / input borders | input border 3.9:1 |
-| `timber-line` | `#4d3f34` | Rules on timber | |
+| `paper` | `#ffffff` | Page background | |
+| `parchment` | `#f8f4f0` | Alternate sections, plain page headers | |
+| `field` | `#ffffff` | Cards, form inputs, logo plates | |
+| `timber` | `#20110d` | Photo shades, film pages, footer | |
+| `ink` | `#1f1512` | Text | 17.9:1 on paper |
+| `ink-soft` | `#5f524c` | Secondary text | 7.5:1 on paper, 6.9:1 on parchment |
+| `ink-invert` | `#fffaf6` | Text on timber and pictures | 17.7:1 on timber |
+| `ink-invert-soft` | `#cdbfb7` | Secondary text on timber | 10.2:1 |
+| `brick` / `brick-dark` | `#b71f1c` / `#8e1613` | Buttons, current item, errors, links in prose | 6.5:1 on paper |
+| `brick-tint` | `#fbeae7` | Current page in the navigation | 5.6:1 with brick text |
+| `line` / `line-strong` | `#e8dfd8` / `#87796f` | Rules, card borders / input borders | input border 4.2:1 |
+| `timber-line` | `#46332c` | Rules on timber | |
 
-Keep brick for action, state and the window lines.
+White text over the page pictures measured at least 5.6:1 at six widths from 320 to 1680 px. Measure again after changing a picture or a shade.
 
 ## Typography
 
 | Role | Font | Notes |
 |---|---|---|
-| Headings | Tiro Devanagari Hindi | One weight. Covers Latin and Devanagari, so mixed titles match. Never bold it |
+| Headings | Poppins 600 | English and other Latin text |
+| Nepali and Nepal Bhasa headings | Mukta 600 | Poppins draws Devanagari numerals as Latin ones |
 | Body, navigation, forms | Mukta 400, 500, 600 | Covers Latin and Devanagari |
-| Emphasis in articles | Tiro italic | Mukta has no italic; not preloaded |
 
 | Token | Size | Use |
 |---|---|---|
-| `text-display` | 40 to 72 px, fluid | Page h1 |
-| `text-title` | 32 to 50 px | Section headings, article and film h1 |
-| `text-heading` | 26 to 34 px | Sub-sections, lead cards |
-| `text-subhead` | 22 px | Card titles, tagline |
+| `text-display` | 34 to 60 px, fluid | Page h1 |
+| `text-title` | 26 to 38 px | Section headings, article and film h1 |
+| `text-heading` | 22 to 27 px | Sub-sections, large tiles |
+| `text-subhead` | 19 px | Card titles |
 | `text-lede` | 19 to 21 px | Introductions |
 | Body | 17 px / 1.65 | General text |
 | `.prose` | 18 px / 1.75 | Long reading |
 | `text-meta` | 15 px | Dates, categories, captions |
 
-Pass titles through `textLang()` and set `lang`: Devanagari then gets a 1.4 line height, and screen readers switch language.
+Pass titles through `textLang()` and set `lang`: Devanagari then gets Mukta and a 1.4 line height, and screen readers switch language.
 
 ## Layout and spacing
 
-- Sections use `py-section`, 72 to 120 px. Smaller gaps use Tailwind's 4 px scale.
+- Sections use `py-section`, 64 to 104 px, and alternate white and parchment. Smaller gaps use Tailwind's 4 px scale.
 - `Container`: `page` 1312 px, `film` 1088 px, `reading` 832 px. Text measure is 680 px (`max-w-measure`).
-- Page openings and calls to action are centred, like a title page. Everything else aligns left.
+- Text aligns left. Only the closing call to action is centred.
+- `rounded-card` (14 px) for cards, tiles and pictures; `rounded-control` (8 px) for buttons and inputs; filters are pills.
 
 ## Breakpoints
 
@@ -60,21 +62,29 @@ Pass titles through `textLang()` and set `lang`: Devanagari then gets a 1.4 line
 | base | 320 px | One column, full-screen menu, filters scroll sideways |
 | `sm` | 640 px | Two-column grids |
 | `md` | 768 px | Portrait article cover beside its title |
-| `lg` | 1024 px | Desktop navigation, three-column grids, sticky contents list |
+| `lg` | 1024 px | Desktop navigation, three-column grids, interest mosaic, sticky contents list |
+| `xl` | 1280 px | YouTube button in the header; page pictures shaded on the text side only |
+
+## Pictures
+
+- `src/data/stills.ts` lists the film frames used as page pictures, each with a description. YouTube keeps three frames per film. `zoom` crops letterbox bars or a corner logo. Choose frames without lettering, subtitles or sponsors.
+- The homepage picture can be replaced in Studio: Homepage, **Hero Background Photograph**. The older hero image is now **Introduction Picture** and appears beside the introduction.
 
 ## Components
 
 | Component | Use |
 |---|---|
-| `ButtonLink` | One primary button per group; use `.link` for the second action |
+| `StillImage` | A film frame filling its parent |
+| `PageHeader` | Page opening; with `still` a picture banner, without it a plain band |
+| `Interests` | Picture tiles by festival, dance or food. Counts are calculated, and a tile with nothing behind it is not shown |
+| `ButtonLink` | One primary button per group, `outline` or `outlineInvert` for the second |
 | `CmsImage`, `Caption` | Every Sanity image. Natural proportions by default; `ratio` crops around the editor's hotspot |
-| `PageHeader` | Centred page opening |
 | `SectionHeading`, `CallToAction`, `EmptyState` | Section furniture. Empty states speak to visitors, never to editors |
 | `FilterLinks`, `SearchForm`, `Pagination` | List pages. All state is in the URL and works without JavaScript |
-| `ProjectCard`, `ArticleCard`, `CollaborationCard` | No box or border. One link per card, stretched over it with `.card-link` |
+| `ProjectCard`, `ArticleCard`, `CollaborationCard` | Bordered, rounded. One link per card, stretched over it with `.card-link` |
 | `VideoEmbed` | Still image with a Play button; YouTube loads on click |
 
-Put `on-dark` on any timber section so focus rings and window lines turn light.
+Put `on-dark` on any dark or picture section so focus rings turn light.
 
 ## Motion
 
@@ -82,11 +92,10 @@ CSS only, no library.
 
 | Motion | Where |
 |---|---|
-| 250 ms colour change | Links, buttons, navigation |
-| Picture scales to 1.02 | Cards, on hover |
+| 250 ms colour change | Links, buttons, navigation, card borders |
+| Picture scales to 1.02 | Cards and tiles, on hover |
 | Part-fade, 400 ms | New page (`template.tsx`) |
-| Lines drawn from the centre, 900 ms | `.window` |
 | Fade and 16 px rise, tied to scroll | `.reveal`, on sections below the first screen |
 | Header rule appears, logo settles | First 80 px of scroll |
 
-Scroll-driven effects sit behind `@supports`; other browsers show the finished page. `prefers-reduced-motion` turns all of it off. Never put `.reveal` on content visible at load.
+Scroll-driven effects sit behind `@supports`; other browsers show the finished page. `prefers-reduced-motion` turns all of it off. Never put `.reveal` on content visible at load, even partly.

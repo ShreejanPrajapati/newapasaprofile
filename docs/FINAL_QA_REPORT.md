@@ -1,8 +1,29 @@
 # Final QA report
 
+## Photo-led redesign
+
+30 December 2026, branch `redesign/photo-led`, local production build with live Sanity content. Not deployed at the time of writing.
+
+| Check | Result |
+|---|---|
+| ESLint, TypeScript, production build | Pass |
+| 13 routes at nine widths, 320 to 1680 px (117 loads) | No horizontal overflow, broken images or failed requests |
+| axe-core at 375 and 1280 px | 0 violations |
+| Browser flows (navigation, search, filters, pagination, video, contact form, links) | 40 of 40 pass |
+| Interest tiles | All six counts match the page they open |
+| White text over pictures, brightest pixel behind it, six widths | Lowest 5.6:1 |
+| Scroll reveals | Nothing left hidden at the end of any main page |
+| Lighthouse, mobile home, work and article, desktop home | Performance 100, accessibility 100, best practices 96, SEO 100 |
+
+Best practices is 96 only because the Vercel analytics scripts do not exist on a local server.
+
+Found and fixed during testing: text ran past the picture shade at 1024 px (3.6:1); the introduction was half faded at the bottom of the first desktop screen; the Play button's focus ring was hidden; Poppins changed Devanagari numerals into Latin ones.
+
+One React hydration error (#418) was logged once on `/articles/category/newari-food` in an earlier run. It did not return in 144 targeted loads or in a second full crawl, and its cause is not known.
+
 ## Classical redesign
 
-30 December 2026, branch `redesign/classical-editorial`, local production build with live Sanity content. Not deployed.
+30 December 2026, branch `redesign/classical-editorial`, local production build with live Sanity content. Deployed the same day (commit `cee3a79`).
 
 | Check | Result |
 |---|---|

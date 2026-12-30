@@ -78,7 +78,7 @@ export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
                 openInNewTab={item.openInNewTab}
                 current={isNavItemActive(item, pathname)}
                 onClick={close}
-                className="block py-3.5 font-serif text-heading aria-[current=page]:text-brick"
+                className="block py-3.5 font-heading text-heading font-semibold aria-[current=page]:text-brick"
               >
                 {item.label}
               </NavLink>

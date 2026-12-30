@@ -49,7 +49,7 @@ export function Footer({
       <Container className="py-16 sm:py-20">
         <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="max-w-[24ch] text-balance font-serif text-heading">
+            <p className="max-w-[24ch] text-balance font-heading text-heading font-semibold">
               {settings?.tagline || SITE_TAGLINE}
             </p>
             <p className="mt-5 max-w-[52ch] text-ink-invert-soft">

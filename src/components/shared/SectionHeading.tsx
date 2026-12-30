@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { ButtonLink } from "./ButtonLink";
 
 interface SectionHeadingProps {
   title: string;
   description?: string;
   actionLabel?: string;
   actionHref?: string;
-  invert?: boolean;
 }
 
 export function SectionHeading({
@@ -14,27 +12,25 @@ export function SectionHeading({
   description,
   actionLabel,
   actionHref,
-  invert = false,
 }: SectionHeadingProps) {
   return (
     <div className="reveal flex flex-col gap-x-12 gap-y-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 className="text-title">{title}</h2>
         {description && (
-          <p
-            className={cn(
-              "mt-3 max-w-[60ch]",
-              invert ? "text-ink-invert-soft" : "text-ink-soft"
-            )}
-          >
+          <p className="mt-2 max-w-[60ch] text-ink-soft">
             {description}
           </p>
         )}
       </div>
       {actionLabel && actionHref && (
-        <Link href={actionHref} className="link shrink-0 self-start sm:self-auto">
+        <ButtonLink
+          href={actionHref}
+          variant="outline"
+          className="shrink-0 self-start sm:self-auto"
+        >
           {actionLabel}
-        </Link>
+        </ButtonLink>
       )}
     </div>
   );

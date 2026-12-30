@@ -14,7 +14,7 @@ interface PaginationProps {
 }
 
 const CELL =
-  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-medium transition-colors";
+  "inline-flex min-h-11 min-w-11 rounded-control items-center justify-center px-2 font-medium transition-colors";
 
 export function Pagination({
   pagination,
@@ -58,7 +58,7 @@ export function Pagination({
                 aria-current={entry === currentPage ? "page" : undefined}
                 className={cn(
                   CELL,
-                  entry === currentPage ? "bg-ink text-paper" : "hover:text-brick"
+                  entry === currentPage ? "bg-brick text-paper" : "hover:text-brick"
                 )}
               >
                 {entry}

@@ -1,31 +1,44 @@
-import type { ReactNode } from "react";
 import { Container } from "../layout/Container";
 import { textLang } from "@/lib/utils";
+import type { Still } from "@/data/stills";
+import { StillImage } from "./StillImage";
 
 interface PageHeaderProps {
   title: string;
   intro?: string;
-  children?: ReactNode;
+  /** Wide picture behind the title. Without one the header is plain. */
+  still?: Still;
 }
 
-/** Opening of every top-level page, centred like the title page of a book. */
-export function PageHeader({ title, intro, children }: PageHeaderProps) {
-  return (
-    <header>
-      <Container className="pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
-        <h1
-          lang={textLang(title)}
-          className="mx-auto max-w-[20ch] text-display"
+export function PageHeader({ title, intro, still }: PageHeaderProps) {
+  const text = (
+    <>
+      <h1 lang={textLang(title)} className="max-w-[20ch] text-display">
+        {title}
+      </h1>
+      {intro && (
+        <p
+          className={`mt-4 max-w-[56ch] text-lede ${still ? "text-ink-invert" : "text-ink-soft"}`}
         >
-          {title}
-        </h1>
-        {intro && (
-          <p className="mx-auto mt-5 max-w-[56ch] text-balance text-lede text-ink-soft">
-            {intro}
-          </p>
-        )}
-        {children}
-      </Container>
+          {intro}
+        </p>
+      )}
+    </>
+  );
+
+  if (!still) {
+    return (
+      <header className="bg-parchment">
+        <Container className="py-14 sm:py-20">{text}</Container>
+      </header>
+    );
+  }
+
+  return (
+    <header className="on-dark relative isolate flex min-h-80 items-end overflow-hidden bg-timber text-ink-invert sm:min-h-[27rem]">
+      <StillImage still={still} sizes="100vw" priority className="-z-20" />
+      <div className="photo-shade absolute inset-0 -z-10" />
+      <Container className="pb-10 pt-24 sm:pb-14">{text}</Container>
     </header>
   );
 }

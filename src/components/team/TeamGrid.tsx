@@ -26,10 +26,10 @@ export function TeamGrid({
               width={800}
               ratio={4 / 5}
               sizes="(min-width: 82rem) 280px, (min-width: 64rem) 22vw, (min-width: 26rem) 46vw, 92vw"
-              className="h-auto w-full"
+              className="h-auto w-full rounded-card"
             />
           ) : (
-            <div aria-hidden="true" className="aspect-[4/5] bg-line" />
+            <div aria-hidden="true" className="aspect-[4/5] rounded-card bg-line" />
           )}
           <Heading className="mt-4 text-subhead">
             {member.name}

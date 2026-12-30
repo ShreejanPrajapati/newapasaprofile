@@ -58,7 +58,7 @@ export function VideoEmbed({
             type="button"
             onClick={() => setPlaying(true)}
             aria-label={`Play video: ${title}`}
-            className="group absolute inset-0 size-full"
+            className="group absolute inset-0 size-full after:absolute after:inset-2 after:rounded-control after:border-2 after:border-transparent focus-visible:outline-none focus-visible:after:border-paper focus-visible:after:shadow-[0_0_0_2px_var(--color-timber)]"
           >
             <ProjectThumbnail
               sources={
@@ -71,7 +71,7 @@ export function VideoEmbed({
               sizes="(min-width: 68rem) 992px, 100vw"
               priority={priority}
             />
-            <span className="absolute bottom-0 left-0 flex min-h-14 items-center gap-2.5 bg-brick px-5 text-lg font-medium text-paper transition-colors group-hover:bg-brick-dark sm:min-h-16 sm:px-7">
+            <span className="absolute bottom-4 left-4 flex min-h-12 items-center gap-2.5 rounded-control bg-brick px-5 text-lg font-medium text-paper transition-colors group-hover:bg-brick-dark sm:bottom-6 sm:left-6 sm:min-h-14 sm:px-7">
               <Play className="size-5 fill-current" aria-hidden="true" />
               Play
             </span>

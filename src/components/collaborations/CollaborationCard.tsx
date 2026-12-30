@@ -21,7 +21,7 @@ export function CollaborationCard({
     (PARTNER_TYPE_LABELS[collab.partnerType] || collab.partnerType);
 
   return (
-    <article className="reveal group relative">
+    <article className="reveal group relative flex flex-col overflow-hidden rounded-card border border-line bg-field transition-colors hover:border-line-strong">
       {photo ? (
         <div className="overflow-hidden">
           <CmsImage
@@ -35,7 +35,7 @@ export function CollaborationCard({
         </div>
       ) : (
         collab.logo?.asset && (
-          <div className="flex aspect-[3/2] items-center justify-center border border-line bg-field p-10">
+          <div className="flex aspect-[3/2] items-center justify-center border-b border-line p-10">
             <CmsImage
               image={collab.logo}
               fallbackAlt=""
@@ -46,25 +46,27 @@ export function CollaborationCard({
           </div>
         )
       )}
-      <p className="mt-5 text-meta text-ink-soft">
-        {[collab.partnerName, type, formatDate(collab.date)]
-          .filter(Boolean)
-          .join(", ")}
-      </p>
-      <Heading
-        lang={textLang(collab.projectTitle)}
-        className="mt-1.5 text-heading"
-      >
-        <Link
-          href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
-          className="card-link decoration-1 underline-offset-[0.2em] group-hover:underline"
+      <div className="p-6">
+        <p className="text-meta text-ink-soft">
+          {[collab.partnerName, type, formatDate(collab.date)]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
+        <Heading
+          lang={textLang(collab.projectTitle)}
+          className="mt-1.5 text-heading"
         >
-          {collab.projectTitle}
-        </Link>
-      </Heading>
-      <p className="mt-2 line-clamp-3 max-w-[64ch] text-ink-soft">
-        {collab.description}
-      </p>
+          <Link
+            href={`/collaborations/${encodeURIComponent(collab.slug || collab._id)}`}
+            className="card-link transition-colors group-hover:text-brick"
+          >
+            {collab.projectTitle}
+          </Link>
+        </Heading>
+        <p className="mt-2 line-clamp-3 max-w-[64ch] text-ink-soft">
+          {collab.description}
+        </p>
+      </div>
     </article>
   );
 }

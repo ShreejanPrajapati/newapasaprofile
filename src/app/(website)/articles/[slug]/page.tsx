@@ -143,7 +143,7 @@ export default async function ArticleDetailPage({
                     : undefined
                 }
               >
-                <div className="window">
+                <div className="frame">
                   <CmsImage
                     image={article.coverImage}
                     fallbackAlt={article.title}

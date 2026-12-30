@@ -18,7 +18,7 @@ export function FilterLinks({
 
   return (
     <nav aria-label={label}>
-      <ul className="flex gap-x-6 gap-y-1 whitespace-nowrap max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pt-1 sm:flex-wrap">
+      <ul className="flex gap-2 whitespace-nowrap max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:py-1 sm:flex-wrap">
         {options.map((option) => (
           <li key={option.href}>
             <Link
@@ -26,10 +26,10 @@ export function FilterLinks({
               scroll={false}
               aria-current={option.active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center border-b-2 border-t-2 border-t-transparent font-medium transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-4 font-medium transition-colors",
                 option.active
-                  ? "border-b-brick text-ink"
-                  : "border-b-transparent text-ink-soft hover:border-b-line-strong hover:text-ink"
+                  ? "border-brick bg-brick text-paper"
+                  : "border-line text-ink-soft hover:border-brick hover:text-brick"
               )}
             >
               {option.label}

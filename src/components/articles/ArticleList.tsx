@@ -17,12 +17,12 @@ export function ArticleList({
   const rest = lead ? articles.slice(1) : articles;
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-6">
       {lead && (
         <ArticleCard article={lead} size="lead" headingLevel={headingLevel} priority />
       )}
       {rest.length > 0 && (
-        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((article) => (
             <ArticleCard
               key={article._id}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { getLetterboxZoom } from "@/data/stills";
 
 interface ProjectThumbnailProps {
   /** Tried in order; YouTube does not have every size for every film. */
@@ -31,6 +32,7 @@ export function ProjectThumbnail({
       placeholder={blurDataURL ? "blur" : "empty"}
       blurDataURL={blurDataURL}
       onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
+      style={{ scale: getLetterboxZoom(sources[index]) }}
       className="card-image object-cover"
     />
   );

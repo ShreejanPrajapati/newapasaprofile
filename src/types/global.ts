@@ -44,6 +44,7 @@ export interface HomepageData {
   heroHeading: string;
   heroSubheading?: string;
   heroDescription: string;
+  heroBackground?: SanityImage;
   heroImage?: SanityImage;
   introHeading?: string;
   introBody?: string;

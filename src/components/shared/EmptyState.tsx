@@ -14,7 +14,7 @@ export function EmptyState({
   actionHref,
 }: EmptyStateProps) {
   return (
-    <div className="border-t border-line py-12">
+    <div className="rounded-card bg-parchment px-6 py-12 sm:px-10">
       <h2 className="text-heading">{title}</h2>
       <p className="mt-2 max-w-[56ch] text-ink-soft">{description}</p>
       {actionLabel && actionHref && (

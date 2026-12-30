@@ -22,8 +22,8 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        "reveal group relative",
-        isLead && "grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-center"
+        "reveal group relative overflow-hidden rounded-card border border-line bg-field transition-colors hover:border-line-strong",
+        isLead && "grid lg:grid-cols-12 lg:items-center"
       )}
     >
       {article.coverImage?.asset && (
@@ -32,7 +32,7 @@ export function ArticleCard({
             image={article.coverImage}
             fallbackAlt=""
             width={isLead ? 1600 : 900}
-            ratio={isLead ? 4 / 3 : 3 / 2}
+            ratio={3 / 2}
             sizes={
               isLead
                 ? "(min-width: 82rem) 690px, (min-width: 64rem) 56vw, 100vw"
@@ -43,7 +43,7 @@ export function ArticleCard({
           />
         </div>
       )}
-      <div className={isLead ? "lg:col-span-5" : "mt-4"}>
+      <div className={isLead ? "p-6 sm:p-8 lg:col-span-5 lg:p-10" : "p-5"}>
         <p className="text-meta text-ink-soft">
           {[
             article.category?.name,
@@ -61,7 +61,7 @@ export function ArticleCard({
         >
           <Link
             href={`/articles/${article.slug}`}
-            className="card-link decoration-1 underline-offset-[0.2em] group-hover:underline"
+            className="card-link transition-colors group-hover:text-brick"
           >
             {formatTitle(article.title)}
           </Link>

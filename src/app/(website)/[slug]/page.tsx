@@ -63,10 +63,10 @@ export default async function CustomPageRoute({
       />
       {customJsonLd && <JsonLd data={customJsonLd} />}
       <PageHeader title={page.title} intro={page.subtitle} />
-      <Container size="reading" className="pb-section pt-4">
+      <Container size="reading" className="py-section">
         {page.coverImage?.asset && (
           <figure className="mb-12">
-            <div className="window">
+            <div className="frame">
               <CmsImage
                 image={page.coverImage}
                 fallbackAlt={page.title}

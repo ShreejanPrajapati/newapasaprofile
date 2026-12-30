@@ -143,6 +143,7 @@ export async function getHomepage(): Promise<HomepageData | null> {
       heroSubheading,
       heroHeading,
       heroDescription,
+      heroBackground ${IMAGE_PROJECTION},
       heroImage ${IMAGE_PROJECTION},
       introHeading,
       introBody,

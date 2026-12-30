@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STILLS } from "@/data/stills";
 import { getSiteSettings } from "@/sanity/queries";
 import { DEFAULT_CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME } from "@/lib/constants";
@@ -48,8 +49,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
       <PageHeader
         title="Contact us"
         intro="Write to us with story leads, archival contributions, heritage walk inquiries, or ideas for a cultural collaboration."
+        still={STILLS.shrine}
       />
-      <Container className="grid gap-x-12 gap-y-16 pb-section pt-4 sm:pt-8 lg:grid-cols-12">
+      <Container className="grid gap-x-12 gap-y-16 py-section lg:grid-cols-12">
         <div className="lg:col-span-7">
           <ContactForm
             defaultType={

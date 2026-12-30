@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STILLS } from "@/data/stills";
 import { getAboutPage, getPaginatedTeamMembers } from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
@@ -37,7 +38,7 @@ function TitledList({
       <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-8">
         {items.map((item) => (
           <div key={item.title}>
-            <dt className="font-serif text-subhead">{item.title}</dt>
+            <dt className="font-heading text-subhead font-semibold">{item.title}</dt>
             <dd className="mt-1.5 text-ink-soft">{item.description}</dd>
           </div>
         ))}
@@ -69,9 +70,10 @@ export default async function AboutPage() {
           about?.heroSubtitle ||
           "An independent cultural media and documentation initiative dedicated to preserving and promoting Newa heritage."
         }
+        still={STILLS.dhime}
       />
 
-      <Container className="pb-section pt-4 sm:pt-8">
+      <Container className="py-section">
         <section className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
           <h2 className="text-title lg:col-span-4">
             {about?.storyHeading || "Our story"}
@@ -80,7 +82,7 @@ export default async function AboutPage() {
             {about?.ourStory?.length ? (
               <ArticleBody body={about.ourStory} />
             ) : (
-              <p className="font-serif text-subhead leading-relaxed">
+              <p className="text-lede">
                 Newa Pasa was established to document the living heritage of the
                 Kathmandu Valley, its architecture, festivals, language,
                 culinary traditions, and community histories, with editorial

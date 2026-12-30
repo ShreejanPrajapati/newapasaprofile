@@ -6,43 +6,45 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Named after what a Newa house and its books are made of. */
-  --color-paper: #faf7ef; /* lokta paper: page background */
-  --color-parchment: #f0eadc; /* alternate sections */
-  --color-field: #fffdf8; /* form inputs, logo plates */
-  --color-line: #ddd4c3; /* stone: rules */
-  --color-line-strong: #877b6b; /* input borders */
-  --color-ink: #26211c;
-  --color-ink-soft: #62594e;
-  --color-timber: #2b2019; /* carved sal wood: films, footer */
-  --color-timber-line: #4d3f34;
-  --color-ink-invert: #f5efe3;
-  --color-ink-invert-soft: #c3b6a5;
-  --color-brick: #8f3a29; /* dachi apa, the glazed facade brick: accent */
-  --color-brick-dark: #6f2b1e;
+  --color-paper: #ffffff; /* page background */
+  --color-parchment: #f8f4f0; /* alternate sections */
+  --color-field: #ffffff; /* form inputs, cards, logo plates */
+  --color-line: #e8dfd8; /* rules, card borders */
+  --color-line-strong: #87796f; /* input borders */
+  --color-ink: #1f1512;
+  --color-ink-soft: #5f524c;
+  --color-timber: #20110d; /* photo shades, film pages, footer */
+  --color-timber-line: #46332c;
+  --color-ink-invert: #fffaf6;
+  --color-ink-invert-soft: #cdbfb7;
+  --color-brick: #b71f1c; /* the red of the Newa Pasa logo: accent */
+  --color-brick-dark: #8e1613;
+  --color-brick-tint: #fbeae7;
 
-  --font-serif: var(--font-tiro), ui-serif, Georgia, serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
 
-  --text-display: clamp(2.5rem, 1.75rem + 3.1vw, 4.5rem);
-  --text-display--line-height: 1.1;
-  --text-title: clamp(2rem, 1.6rem + 1.7vw, 3.125rem);
-  --text-title--line-height: 1.16;
-  --text-heading: clamp(1.625rem, 1.45rem + 0.75vw, 2.125rem);
-  --text-heading--line-height: 1.24;
-  --text-subhead: 1.375rem;
-  --text-subhead--line-height: 1.32;
+  --text-display: clamp(2.125rem, 1.5rem + 2.6vw, 3.75rem);
+  --text-display--line-height: 1.12;
+  --text-title: clamp(1.625rem, 1.35rem + 1.15vw, 2.375rem);
+  --text-title--line-height: 1.22;
+  --text-heading: clamp(1.375rem, 1.25rem + 0.5vw, 1.6875rem);
+  --text-heading--line-height: 1.3;
+  --text-subhead: 1.1875rem;
+  --text-subhead--line-height: 1.4;
   --text-lede: clamp(1.1875rem, 1.13rem + 0.25vw, 1.3125rem);
   --text-lede--line-height: 1.6;
   --text-meta: 0.9375rem;
   --text-meta--line-height: 1.5;
 
-  --spacing-section: clamp(4.5rem, 3.4rem + 4.4vw, 7.5rem);
+  --spacing-section: clamp(4rem, 3.2rem + 3.4vw, 6.5rem);
   --container-page: 82rem;
   --container-film: 68rem;
   --container-reading: 52rem;
   --container-measure: 42.5rem;
-  --radius-*: initial; /* corners are square, like brick and timber */
+  --radius-*: initial;
+  --radius-card: 0.875rem;
+  --radius-control: 0.5rem;
 
   --ease-gentle: cubic-bezier(0.22, 0.61, 0.36, 1);
   --default-transition-duration: 250ms;
@@ -76,30 +78,15 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
 
-  /* Tiro has one weight; never let the browser fake a bold. */
-  h1,
-  h2,
-  h3,
-  .font-serif {
-    font-synthesis-weight: none;
-  }
-
   p {
     text-wrap: pretty;
-  }
-
-  /* Vowel signs sit above and below the line, so Devanagari needs more room. */
-  :is(h1, h2, h3):lang(ne),
-  :is(h1, h2, h3) :lang(ne) {
-    line-height: 1.4;
-    letter-spacing: 0;
   }
 
   ::selection {
@@ -122,39 +109,50 @@
   }
 }
 
+/*
+ * Nepali headings use Mukta: Poppins draws Devanagari numerals as Latin ones.
+ * Vowel signs sit above and below the line, so they also need more height.
+ * Outside a layer, to win over the text size utilities.
+ */
+:is(h1, h2, h3):lang(ne),
+:is(h1, h2, h3) :lang(ne) {
+  font-family: var(--font-sans);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
 @layer components {
+  /* The lead picture of a page. */
+  .frame {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+
   /*
-   * The lead picture of a page sits between a lintel and a sill that run past
-   * its sides, as they do on a Newa window. One per page.
+   * Shades that keep white text readable on any picture. The first is for a
+   * block of text on the left, the second for a label along the bottom.
    */
-  .window {
-    --overhang: 0.625rem;
-    position: relative;
-    padding-block: 0.875rem;
+  .photo-shade {
+    background-color: color-mix(in srgb, var(--color-timber) 72%, transparent);
   }
-  .window::before,
-  .window::after {
-    content: "";
-    position: absolute;
-    inset-inline: calc(var(--overhang) * -1);
-    height: 3px;
-    background-color: var(--color-brick);
-  }
-  .window::before {
-    top: 0;
-  }
-  .window::after {
-    bottom: 0;
-  }
-  .on-dark .window::before,
-  .on-dark .window::after {
-    background-color: var(--color-ink-invert-soft);
-  }
-  @media (min-width: 40rem) {
-    .window {
-      --overhang: 1.5rem;
-      padding-block: 1.25rem;
+  @media (min-width: 80rem) {
+    .photo-shade {
+      background-color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-timber) 88%, transparent) 0%,
+        color-mix(in srgb, var(--color-timber) 76%, transparent) 48%,
+        color-mix(in srgb, var(--color-timber) 22%, transparent) 85%
+      );
     }
+  }
+  .tile-shade {
+    background-image: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-timber) 90%, transparent) 0,
+      color-mix(in srgb, var(--color-timber) 72%, transparent) 6rem,
+      transparent 11rem
+    );
   }
 
   /* Inline text links that keep a 24px target. */
@@ -194,6 +192,7 @@
     width: 100%;
     min-height: 3rem;
     border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
     background-color: var(--color-field);
     padding: 0.625rem 0.875rem;
     color: var(--color-ink);
@@ -222,24 +221,19 @@
   }
   .prose h2 {
     margin-top: 2em;
-    font-size: 1.875rem;
-    line-height: 1.25;
+    font-size: 1.625rem;
+    line-height: 1.3;
   }
   .prose h3 {
     margin-top: 1.8em;
-    font-size: 1.4375rem;
-    line-height: 1.3;
+    font-size: 1.25rem;
+    line-height: 1.4;
   }
   .prose :is(h2, h3) + * {
     margin-top: 0.65em;
   }
   .prose strong {
     font-weight: 600;
-  }
-  /* Mukta has no italic; Tiro's is a true one. */
-  .prose em {
-    font-family: var(--font-tiro-italic), var(--font-serif);
-    font-style: italic;
   }
   .prose :is(ul, ol) {
     padding-left: 1.4em;
@@ -266,8 +260,8 @@
     color: var(--color-brick-dark);
   }
   .prose blockquote {
-    font-family: var(--font-serif);
-    font-size: 1.5rem;
+    font-size: 1.375rem;
+    font-weight: 500;
     line-height: 1.5;
     padding-left: 1.5rem;
     border-left: 3px solid var(--color-brick);
@@ -290,17 +284,6 @@
   @keyframes page-enter {
     from {
       opacity: 0.35;
-    }
-  }
-
-  /* Lintel and sill are laid from the centre outwards. */
-  .window::before,
-  .window::after {
-    animation: lay 900ms var(--ease-gentle) 150ms backwards;
-  }
-  @keyframes lay {
-    from {
-      transform: scaleX(0);
     }
   }
 

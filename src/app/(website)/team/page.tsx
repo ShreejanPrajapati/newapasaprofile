@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { STILLS } from "@/data/stills";
 import { getPaginatedTeamMembers, getSiteSettings } from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
 import { buildPageHref, parsePageParam } from "@/lib/pagination";
@@ -49,8 +50,9 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
       <PageHeader
         title="Our team"
         intro="The writers, filmmakers, photographers, and researchers documenting Newa heritage across the Kathmandu Valley."
+        still={STILLS.courtyard}
       />
-      <Container className="pb-section pt-4">
+      <Container className="py-section">
         {members.length === 0 ? (
           <EmptyState
             title="Team profiles are on their way"

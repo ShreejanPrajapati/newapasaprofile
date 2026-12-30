@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { STILLS } from "@/data/stills";
 import {
   getArticles,
   getCategories,
@@ -76,6 +77,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       <PageHeader
         title="Articles"
         intro="Research-driven documentation of Newa festivals, architecture, history, culinary traditions, language, and living communities."
+        still={STILLS.yomari}
       />
       <ArticleIndex
         articles={articles}

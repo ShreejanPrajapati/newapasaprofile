@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { STILLS } from "@/data/stills";
 import { getPaginatedCollaborations, getSiteSettings } from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
 import { buildPageHref, parsePageParam } from "@/lib/pagination";
@@ -52,9 +53,10 @@ export default async function CollaborationsPage({
       <PageHeader
         title="Collaborations"
         intro="Newa Pasa partners with cultural organizations, local communities, researchers, and aligned brands to document and celebrate Newa heritage."
+        still={STILLS.maskedDancer}
       />
-      <Container className="pb-section pt-4">
-        <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+      <Container className="py-section">
+        <div className="grid gap-6 md:grid-cols-2">
           {collaborations.map((collab) => (
             <CollaborationCard key={collab._id} collab={collab} />
           ))}

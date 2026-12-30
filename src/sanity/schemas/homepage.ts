@@ -27,8 +27,18 @@ export const homepageSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "heroBackground",
+      title: "Hero Background Photograph",
+      description:
+        "Wide photograph behind the heading, at least 2000 px across and without lettering. Left empty, a still from a Newa Pasa film is shown.",
+      type: "image",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", title: "Alt Text", type: "string" })],
+    }),
+    defineField({
       name: "heroImage",
-      title: "Hero Documentary Photograph",
+      title: "Introduction Picture",
+      description: "Shown beside the introduction, below the hero.",
       type: "image",
       options: { hotspot: true },
       fields: [

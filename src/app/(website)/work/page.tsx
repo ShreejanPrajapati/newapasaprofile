@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { STILLS } from "@/data/stills";
 import {
   getActiveProjectCategories,
   getPaginatedProjects,
@@ -62,7 +63,6 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
     );
   }
 
-  const hasLead = page === 1 && !search && !category && projects.length > 4;
   const customJsonLd = parseStructuredData(
     settings?.pageSeo?.workSeo?.structuredData
   );
@@ -79,6 +79,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
       <PageHeader
         title="Our work"
         intro="Documentaries, photographic essays, architectural surveys, and community-led heritage walks across the Kathmandu Valley."
+        still={STILLS.drummers}
       />
 
       <Container className="pb-section pt-8">
@@ -121,22 +122,14 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
             />
           </div>
         ) : (
-          <div className="mt-8 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project, index) => {
-              const isLead = hasLead && index === 0;
-              return (
-                <div
-                  key={project._id}
-                  className={isLead ? "sm:col-span-2 lg:row-span-2" : undefined}
-                >
-                  <ProjectCard
-                    project={project}
-                    size={isLead ? "lead" : "default"}
-                    priority={index === 0}
-                  />
-                </div>
-              );
-            })}
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, index) => (
+              <ProjectCard
+                key={project._id}
+                project={project}
+                priority={index === 0}
+              />
+            ))}
           </div>
         )}
 

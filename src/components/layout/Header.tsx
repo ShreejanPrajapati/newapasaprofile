@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SiteSettings } from "@/types/global";
 import type { HeaderNavItem } from "@/types/page";
 import { SITE_NAME } from "@/lib/constants";
+import { ButtonLink } from "../shared/ButtonLink";
 import { CmsImage } from "../shared/CmsImage";
 import { Container } from "./Container";
 import { Navigation } from "./Navigation";
@@ -37,12 +38,19 @@ export function Header({ settings, navItems }: HeaderProps) {
             priority
             className="site-logo size-12 lg:size-14"
           />
-          <span className="font-serif text-2xl leading-none">
+          <span className="font-heading text-xl font-semibold leading-none">
             {siteName}
           </span>
         </Link>
         <Navigation items={navItems} />
         <MobileNavigation items={navItems} />
+        {settings?.socialLinks?.youtube && (
+          <div className="hidden xl:block">
+            <ButtonLink href={settings.socialLinks.youtube}>
+              Watch on YouTube
+            </ButtonLink>
+          </div>
+        )}
       </Container>
     </header>
   );

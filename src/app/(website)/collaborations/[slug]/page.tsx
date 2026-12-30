@@ -101,7 +101,7 @@ export default async function CollaborationDetailPage({
 
         {collab.featuredImage?.asset && (
           <figure className="mt-10">
-            <div className="window">
+            <div className="frame">
               <CmsImage
                 image={collab.featuredImage}
                 fallbackAlt={collab.projectTitle}

@@ -31,7 +31,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                   ? "(min-width: 52rem) 356px, (min-width: 40rem) 46vw, 92vw"
                   : "(min-width: 52rem) 736px, 92vw"
               }
-              className="h-auto w-full"
+              className="h-auto w-full rounded-card"
             />
             <Caption image={image} />
           </figure>

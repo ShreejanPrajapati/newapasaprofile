@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Mukta, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Mukta, Poppins } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import {
@@ -12,20 +12,11 @@ import "@/styles/globals.css";
 
 // Only Latin is preloaded. The Devanagari files of both families download when
 // a page contains Nepali or Nepal Bhasa text.
-const tiro = Tiro_Devanagari_Hindi({
-  weight: "400",
+const poppins = Poppins({
+  weight: "600",
   subsets: ["latin"],
-  variable: "--font-tiro",
+  variable: "--font-poppins",
   display: "swap",
-});
-
-const tiroItalic = Tiro_Devanagari_Hindi({
-  weight: "400",
-  style: "italic",
-  subsets: ["latin"],
-  variable: "--font-tiro-italic",
-  display: "swap",
-  preload: false,
 });
 
 const mukta = Mukta({
@@ -83,7 +74,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf7ef",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -94,7 +85,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${tiro.variable} ${tiroItalic.variable} ${mukta.variable}`}
+      className={`${poppins.variable} ${mukta.variable}`}
     >
       <body>
         {children}

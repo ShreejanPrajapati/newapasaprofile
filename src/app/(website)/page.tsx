@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   getArticles,
+  getCategories,
   getCollaborations,
   getHomepage,
   getProjects,
@@ -10,6 +11,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { Hero } from "@/components/home/Hero";
 import { Introduction } from "@/components/home/Introduction";
+import { Interests } from "@/components/home/Interests";
 import { FeaturedWork } from "@/components/home/FeaturedWork";
 import { LatestArticles } from "@/components/home/LatestArticles";
 import { CollaborationSection } from "@/components/home/CollaborationSection";
@@ -33,11 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [homepage, latest, projects, collaborations] = await Promise.all([
+  const [homepage, latest, projects, collaborations, categories] = await Promise.all([
     getHomepage(),
     getArticles({ limit: 4 }),
     getProjects(),
     getCollaborations(),
+    getCategories(),
   ]);
 
   // Editors' picks first, then the newest films until the section is full.
@@ -62,6 +65,10 @@ export default async function HomePage() {
       {customJsonLd && <JsonLd data={customJsonLd} />}
       <Hero data={homepage} />
       <Introduction data={homepage} />
+      <Interests
+        projects={projects}
+        categories={categories}
+      />
       <FeaturedWork projects={featuredProjects} />
       <LatestArticles articles={articles} />
       <CollaborationSection

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export const BUTTON_BASE =
-  "inline-flex min-h-12 items-center justify-center px-7 py-2.5 text-center text-base font-medium leading-tight transition-colors";
+  "inline-flex min-h-12 items-center justify-center rounded-control px-6 py-2.5 text-center text-base font-medium leading-tight transition-colors";
 
 const VARIANTS = {
   primary: "bg-brick text-paper hover:bg-brick-dark",
-  outline: "border border-ink text-ink hover:bg-ink hover:text-paper",
+  outline: "border border-brick text-brick hover:bg-brick hover:text-paper",
   outlineInvert:
     "border border-ink-invert text-ink-invert hover:bg-ink-invert hover:text-timber",
 } as const;

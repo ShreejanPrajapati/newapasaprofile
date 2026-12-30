@@ -59,4 +59,4 @@ C1 to C3 and D1: shared components replace repeated markup; unused modules remov
 - [ ] **Owner:** add `"page"` to the Sanity webhook filter
 - [ ] Upgrade Sanity 3 to 7 and Next 15 to 16 to clear the remaining advisories
 
-Content suggestions, for the team to decide: the hero image is a poster with text, and a photograph or film still would suit it better; all four team biographies and one collaboration description only say "Jojolapa"; the two collaborations have no slug, so their addresses are long IDs.
+Content suggestions, for the team to decide: the introduction picture is a poster with text, and a photograph would suit it better; the hero uses a film frame until a wide photograph is added in Studio; all four team biographies and one collaboration description only say "Jojolapa"; the two collaborations have no slug, so their addresses are long IDs.
