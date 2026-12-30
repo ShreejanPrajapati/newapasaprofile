@@ -11,23 +11,6 @@ export const client = isSanityConfigured
     })
   : null;
 
-/**
- * Server-only client with read token for authenticated server operations.
- * Never import this file or use SANITY_API_READ_TOKEN in Client Components.
- */
-export function getServerReadClient() {
-  if (!isSanityConfigured) return null;
-  const token = process.env.SANITY_API_READ_TOKEN;
-  return createClient({
-    projectId,
-    dataset,
-    apiVersion,
-    useCdn: false,
-    perspective: "published",
-    token: token || undefined,
-  });
-}
-
 export async function sanityFetch<T>({
   query,
   params = {},

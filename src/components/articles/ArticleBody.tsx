@@ -1,165 +1,113 @@
-import Image from "next/image";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/types";
-import { ExternalLink } from "lucide-react";
-import { getImageUrl } from "@/sanity/image";
-import { slugify } from "@/lib/utils";
-import { VideoEmbed } from "../work/VideoEmbed";
+import { extractHeadings } from "@/lib/headings";
+import { cn } from "@/lib/utils";
 import type { SanityImage } from "@/types/sanity";
+import { Caption, CmsImage } from "../shared/CmsImage";
+import { VideoEmbed } from "../work/VideoEmbed";
 
-function isSafeHref(href?: string): boolean {
+function isSafeHref(href?: string): href is string {
   if (!href) return false;
-  if (href.startsWith("/") || href.startsWith("#")) return true;
+  if (/^(\/(?!\/)|#)/.test(href)) return true;
   try {
-    const parsed = new URL(href);
-    return ["http:", "https:", "mailto:"].includes(parsed.protocol);
+    return ["http:", "https:", "mailto:", "tel:"].includes(
+      new URL(href).protocol
+    );
   } catch {
     return false;
   }
 }
 
-function getHeadingText(children: React.ReactNode): string {
-  if (typeof children === "string") return children;
-  if (Array.isArray(children)) {
-    return children.map((c) => (typeof c === "string" ? c : "")).join(" ");
-  }
-  return "";
-}
-
-const portableTextComponents: PortableTextComponents = {
-  block: {
-    h1: ({ children }) => (
-      <h2 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--color-charcoal)] mt-10 mb-4">
-        {children}
-      </h2>
-    ),
-    h2: ({ children }) => {
-      const id = slugify(getHeadingText(children));
-      return (
-        <h2 id={id || undefined} className="scroll-mt-24">
-          {children}
-        </h2>
-      );
+function createComponents(headingIds: Map<string, string>): PortableTextComponents {
+  return {
+    block: {
+      h1: ({ children }) => <h2>{children}</h2>,
+      h2: ({ children, value }) => (
+        <h2 id={headingIds.get(value._key ?? "")}>{children}</h2>
+      ),
+      h3: ({ children, value }) => (
+        <h3 id={headingIds.get(value._key ?? "")}>{children}</h3>
+      ),
     },
-    h3: ({ children }) => {
-      const id = slugify(getHeadingText(children));
-      return (
-        <h3 id={id || undefined} className="scroll-mt-24">
-          {children}
-        </h3>
-      );
-    },
-    blockquote: ({ children }) => <blockquote>{children}</blockquote>,
-  },
-  marks: {
-    link: ({ value, children }) => {
-      const href = value?.href as string | undefined;
-      if (!isSafeHref(href)) {
-        return <span>{children}</span>;
-      }
-      const openInNewTab = value?.openInNewTab !== false && !href?.startsWith("/") && !href?.startsWith("#");
-      return (
-        <a
-          href={href}
-          target={openInNewTab ? "_blank" : undefined}
-          rel={openInNewTab ? "noopener noreferrer" : undefined}
-        >
-          {children}
-        </a>
-      );
-    },
-  },
-  types: {
-    image: ({ value }) => {
-      const img = value as SanityImage;
-      if (!img?.asset) return null;
-      return (
-        <figure className="my-10">
-          <div className="relative aspect-[16/10] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory-muted)]">
-            <Image
-              src={getImageUrl(img, { width: 1200 })}
-              alt={img.alt || "Cultural documentation photograph"}
-              fill
-              sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover"
-            />
-          </div>
-          {(img.caption || img.credit) && (
-            <figcaption className="mt-2.5 flex flex-wrap justify-between gap-2 font-sans text-xs text-[var(--color-charcoal-muted)]">
-              <span>{img.caption}</span>
-              {img.credit && <span className="italic">Credit: {img.credit}</span>}
-            </figcaption>
-          )}
-        </figure>
-      );
-    },
-    youtubeEmbed: ({ value }) => {
-      if (!value?.url) return null;
-      return (
-        <VideoEmbed
-          url={value.url}
-          caption={value.caption}
-          title={value.caption || "Embedded documentary video"}
-        />
-      );
-    },
-    referenceLink: ({ value }) => {
-      if (!value?.url || !isSafeHref(value.url)) return null;
-      return (
-        <div className="my-6 border-l-2 border-[var(--color-muted-gold)] bg-[var(--color-ivory-muted)] px-5 py-4 font-sans">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal-muted)]">
-            {value.source || "Archival Reference"}
-          </p>
+    marks: {
+      link: ({ value, children }) => {
+        const href = value?.href as string | undefined;
+        if (!isSafeHref(href)) return <>{children}</>;
+        const newTab = /^https?:/.test(href) && value?.openInNewTab !== false;
+        return (
           <a
-            href={value.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-heritage-red)] hover:underline"
+            href={href}
+            target={newTab ? "_blank" : undefined}
+            rel={newTab ? "noopener noreferrer" : undefined}
           >
-            <span>{value.title}</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            {children}
           </a>
-        </div>
-      );
+        );
+      },
     },
-    callout: ({ value }) => {
-      const borderColor =
-        value?.tone === "context"
-          ? "border-[var(--color-muted-gold)]"
-          : value?.tone === "note"
-            ? "border-[var(--color-border-strong)]"
-            : "border-[var(--color-heritage-red)]";
-
-      return (
-        <aside
-          className={`my-8 border-l-4 ${borderColor} bg-[var(--color-ivory-muted)] px-6 py-5 font-sans`}
-        >
-          {value?.title && (
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)]">
-              {value.title}
-            </p>
-          )}
-          <p className="text-sm leading-relaxed text-[var(--color-charcoal)]">
-            {value?.content}
+    types: {
+      image: ({ value }) => {
+        const image = value as SanityImage;
+        if (!image?.asset) return null;
+        return (
+          <figure>
+            <CmsImage
+              image={image}
+              fallbackAlt=""
+              width={1400}
+              sizes="(min-width: 48rem) 680px, 92vw"
+              className="h-auto max-h-[85vh] w-full object-contain object-left"
+            />
+            <Caption
+              image={image}
+              className="mt-3 font-sans text-sm text-ink-soft"
+            />
+          </figure>
+        );
+      },
+      youtubeEmbed: ({ value }) =>
+        value?.url && isSafeHref(value.url) ? (
+          <VideoEmbed
+            url={value.url}
+            caption={value.caption}
+            title={value.caption || "Embedded film"}
+          />
+        ) : null,
+      referenceLink: ({ value }) =>
+        isSafeHref(value?.url) ? (
+          <p className="border-y border-line py-4 font-sans text-base">
+            {value.source && (
+              <span className="block text-ink-soft">{value.source}</span>
+            )}
+            <a href={value.url} target="_blank" rel="noopener noreferrer">
+              {value.title || value.url}
+            </a>
           </p>
+        ) : null,
+      callout: ({ value }) => (
+        <aside
+          className={cn(
+            "bg-tint px-6 py-5 font-sans text-base",
+            value?.tone !== "note" &&
+              value?.tone !== "context" &&
+              "border-t-4 border-red"
+          )}
+        >
+          {value?.title && <p className="font-semibold">{value.title}</p>}
+          <p>{value?.content}</p>
         </aside>
-      );
+      ),
     },
-  },
-};
-
-interface ArticleBodyProps {
-  body?: PortableTextBlock[];
+  };
 }
 
-export function ArticleBody({ body }: ArticleBodyProps) {
-  if (!body || body.length === 0) {
-    return null;
-  }
+export function ArticleBody({ body }: { body?: PortableTextBlock[] }) {
+  if (!body || body.length === 0) return null;
 
+  const headingIds = new Map(extractHeadings(body).map((h) => [h.key, h.id]));
   return (
-    <div className="editorial-prose">
-      <PortableText value={body} components={portableTextComponents} />
+    <div className="prose">
+      <PortableText value={body} components={createComponents(headingIds)} />
     </div>
   );
 }

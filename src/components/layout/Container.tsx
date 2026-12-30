@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 interface ContainerProps {
   children: ReactNode;
   className?: string;
-  size?: "default" | "narrow" | "wide";
+  size?: "default" | "reading";
 }
 
 export function Container({
@@ -12,15 +12,14 @@ export function Container({
   className,
   size = "default",
 }: ContainerProps) {
-  const maxWidth =
-    size === "narrow"
-      ? "max-w-3xl"
-      : size === "wide"
-        ? "max-w-7xl"
-        : "max-w-6xl";
-
   return (
-    <div className={cn("mx-auto w-full px-5 sm:px-8", maxWidth, className)}>
+    <div
+      className={cn(
+        "mx-auto w-full px-5 sm:px-8 lg:px-12",
+        size === "reading" ? "max-w-[56rem]" : "max-w-[88rem]",
+        className
+      )}
+    >
       {children}
     </div>
   );

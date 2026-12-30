@@ -1,41 +1,46 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
-import { notFound } from "next/navigation";
-import { getProjectBySlug } from "@/sanity/queries";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getProjectBySlug, getProjects } from "@/sanity/queries";
+import { PROJECT_CATEGORY_LABELS, SITE_URL } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
-import { PROJECT_CATEGORY_LABELS } from "@/lib/constants";
-import { getImageUrl } from "@/sanity/image";
-import { formatDate } from "@/lib/utils";
-import { Container } from "@/components/layout/Container";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
-import { ArticleBody } from "@/components/articles/ArticleBody";
-import { VideoEmbed } from "@/components/work/VideoEmbed";
-import { ProjectGallery } from "@/components/work/ProjectGallery";
-import { ShareButtons } from "@/components/shared/ShareButtons";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { getProjectImageSources } from "@/lib/projects";
 import {
   buildBreadcrumbJsonLd,
   buildVideoJsonLd,
   parseStructuredData,
 } from "@/lib/seo";
-import { SITE_URL } from "@/lib/constants";
+import {
+  decodeSlug,
+  formatDate,
+  formatDuration,
+  formatTitle,
+  textLang,
+} from "@/lib/utils";
+import { getBlockText } from "@/lib/headings";
+import { ArticleBody } from "@/components/articles/ArticleBody";
+import { Container } from "@/components/layout/Container";
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Caption, CmsImage } from "@/components/shared/CmsImage";
+import { SectionHeading } from "@/components/shared/SectionHeading";
+import { ShareButtons } from "@/components/shared/ShareButtons";
+import { ProjectCard } from "@/components/work/ProjectCard";
+import { ProjectGallery } from "@/components/work/ProjectGallery";
+import { VideoEmbed } from "@/components/work/VideoEmbed";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateStaticParams() {
+  return (await getProjects()).map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({
   params,
 }: ProjectDetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const project = await getProjectBySlug(slug);
-  if (!project) {
-    return buildMetadata({
-      title: "Project Not Found",
-      pathname: `/work/${slug}`,
-    });
-  }
+  const project = await getProjectBySlug(decodeSlug((await params).slug));
+  if (!project) return { title: "Page not found" };
 
   return buildMetadata({
     title: project.title,
@@ -49,141 +54,154 @@ export async function generateMetadata({
 export default async function ProjectDetailPage({
   params,
 }: ProjectDetailPageProps) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const project = await getProjectBySlug(slug);
-
-  if (!project) {
-    notFound();
+  if (!project) notFound();
+  if (project.slug !== slug) {
+    permanentRedirect(`/work/${encodeURIComponent(project.slug)}`);
   }
 
+  const others = (await getProjects()).filter((p) => p._id !== project._id);
+  const related = [
+    ...others.filter((p) => p.category === project.category),
+    ...others.filter((p) => p.category !== project.category),
+  ].slice(0, 3);
+
+  const title = project.title.trim();
   const breadcrumbs = [
     { name: "Home", href: "/" },
-    { name: "Our Work", href: "/work" },
-    { name: project.title, href: `/work/${project.slug}` },
+    { name: "Our work", href: "/work" },
+    { name: title, href: `/work/${project.slug}` },
   ];
-
-  const shareUrl =
-    project.seo?.canonicalUrl || `${SITE_URL}/work/${project.slug}`;
-
+  // Many entries open their description with the summary; show it only once.
+  const opening = project.description?.map(getBlockText).join(" ").trim() ?? "";
+  const summary = project.summary?.trim() ?? "";
+  const showSummary = summary && !opening.startsWith(summary.slice(0, 60));
   const customJsonLd = parseStructuredData(project.seo?.structuredData);
 
   return (
-    <Container size="narrow" className="py-8 sm:py-12 lg:py-16">
+    <article>
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       {project.youtubeUrl && <JsonLd data={buildVideoJsonLd(project)} />}
       {customJsonLd && <JsonLd data={customJsonLd} />}
-      <Breadcrumbs items={breadcrumbs} />
 
-      <header className="space-y-4 sm:space-y-5">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-[0.14em] sm:gap-3">
-          <span className="font-semibold text-[var(--color-heritage-red)]">
-            {PROJECT_CATEGORY_LABELS[project.category] || project.category}
-          </span>
-          {project.projectDate && (
-            <time
-              dateTime={project.projectDate}
-              className="text-[var(--color-charcoal-muted)]"
-            >
-              &middot; {formatDate(project.projectDate)}
-            </time>
-          )}
-        </div>
-
-        <h1 className="font-editorial break-words text-2xl font-semibold leading-tight text-[var(--color-charcoal)] sm:text-4xl lg:text-5xl">
-          {project.title}
-        </h1>
-
-        <p className="font-editorial text-base leading-relaxed text-[var(--color-charcoal-muted)] sm:text-lg lg:text-xl">
-          {project.summary}
-        </p>
+      <header className="on-dark patasi-edge bg-haku text-ink-invert">
+        <Container className="max-w-[72rem] pb-12 pt-8 sm:pb-16">
+          <Breadcrumbs items={breadcrumbs} invert />
+          <h1 lang={textLang(title)} className="mt-5 text-title">
+            {formatTitle(title)}
+          </h1>
+          <p className="mt-4 text-ink-invert-soft">
+            {[
+              PROJECT_CATEGORY_LABELS[project.category] || project.category,
+              formatDate(project.projectDate),
+              formatDuration(project.durationSeconds),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </p>
+          <div className="mt-8">
+            {project.youtubeUrl ? (
+              <VideoEmbed
+                url={project.youtubeUrl}
+                title={title}
+                posters={getProjectImageSources(project)}
+                priority
+              />
+            ) : (
+              project.coverImage?.asset && (
+                <figure>
+                  <CmsImage
+                    image={project.coverImage}
+                    fallbackAlt={title}
+                    width={1600}
+                    sizes="(min-width: 72rem) 1056px, 92vw"
+                    priority
+                    className="h-auto max-h-[85vh] w-full object-contain object-left"
+                  />
+                  <Caption
+                    image={project.coverImage}
+                    className="mt-3 text-sm text-ink-invert-soft"
+                  />
+                </figure>
+              )
+            )}
+          </div>
+        </Container>
       </header>
 
-      {project.youtubeUrl ? (
-        <div className="mt-6 space-y-3 sm:mt-8">
-          <VideoEmbed url={project.youtubeUrl} title={project.title} />
-          <div className="flex justify-end">
+      <Container size="reading" className="py-14 sm:py-20">
+        {showSummary && (
+          <p
+            lang={textLang(summary)}
+            className="mb-8 whitespace-pre-line font-serif text-lede"
+          >
+            {summary}
+          </p>
+        )}
+        {project.description && project.description.length > 0 && (
+          <ArticleBody body={project.description} />
+        )}
+
+        <ProjectGallery images={project.gallery} projectTitle={title} />
+
+        {(project.collaborators?.length || project.credits) && (
+          <dl className="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2">
+            {project.collaborators && project.collaborators.length > 0 && (
+              <div>
+                <dt className="font-semibold">With</dt>
+                <dd className="mt-1 text-ink-soft">
+                  {project.collaborators.join(", ")}
+                </dd>
+              </div>
+            )}
+            {project.credits && (
+              <div>
+                <dt className="font-semibold">Credits</dt>
+                <dd className="mt-1 whitespace-pre-line text-ink-soft">
+                  {project.credits}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line pt-6">
+          <ShareButtons
+            url={
+              project.seo?.canonicalUrl || `${SITE_URL}/work/${project.slug}`
+            }
+            title={title}
+          />
+          {project.youtubeUrl && (
             <a
               href={project.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-heritage-red)] hover:underline"
+              className="link"
             >
-              Watch on YouTube &rarr;
+              Watch on YouTube
             </a>
-          </div>
-        </div>
-      ) : (
-        project.coverImage?.asset && (
-          <figure className="mt-8">
-            <div className="relative aspect-[16/9] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory-muted)]">
-              <Image
-                src={getImageUrl(project.coverImage, {
-                  width: 1400,
-                  height: 788,
-                })}
-                alt={project.coverImage.alt || project.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 768px"
-                className="object-cover"
-              />
-            </div>
-            {(project.coverImage.caption || project.coverImage.credit) && (
-              <figcaption className="mt-2.5 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-charcoal-muted)]">
-                <span>{project.coverImage.caption}</span>
-                {project.coverImage.credit && (
-                  <span className="italic">
-                    Credit: {project.coverImage.credit}
-                  </span>
-                )}
-              </figcaption>
-            )}
-          </figure>
-        )
-      )}
-
-      {project.description && project.description.length > 0 && (
-        <div className="mt-10">
-          <ArticleBody body={project.description} />
-        </div>
-      )}
-
-      <ProjectGallery images={project.gallery} projectTitle={project.title} />
-
-      {(project.collaborators?.length || project.credits) && (
-        <aside className="mt-12 space-y-4 border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-6">
-          {project.collaborators && project.collaborators.length > 0 && (
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)]">
-                Collaborators &amp; Partners
-              </h2>
-              <p className="mt-1 text-sm text-[var(--color-charcoal)]">
-                {project.collaborators.join(" · ")}
-              </p>
-            </div>
           )}
-          {project.credits && (
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)]">
-                Production Credits
-              </h2>
-              <p className="mt-1 whitespace-pre-line text-sm text-[var(--color-charcoal-muted)]">
-                {project.credits}
-              </p>
-            </div>
-          )}
-        </aside>
-      )}
+        </div>
+      </Container>
 
-      <div className="mt-10 flex flex-col gap-4 border-t border-[var(--color-border)] pt-6 sm:mt-12 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-8">
-        <ShareButtons url={shareUrl} title={project.title} />
-        <Link
-          href="/work"
-          className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)] hover:underline"
-        >
-          &larr; Back to Our Work
-        </Link>
-      </div>
-    </Container>
+      {related.length > 0 && (
+        <section className="bg-tint py-16 sm:py-24">
+          <Container>
+            <SectionHeading
+              title="More of our work"
+              actionLabel="All work"
+              actionHref="/work"
+            />
+            <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <ProjectCard key={item._id} project={item} headingLevel="h3" />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+    </article>
   );
 }

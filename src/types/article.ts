@@ -38,6 +38,7 @@ export interface Article {
   status: PublishingStatus;
   publishedAt?: string;
   updatedAt?: string;
+  estimatedReadingTime?: number;
   body?: PortableTextBlock[];
   references?: ArticleReference[];
   seo?: SeoFields;

@@ -1,23 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "next-sanity";
-import { z } from "zod";
+import {
+  contactSchema,
+  DEFAULT_CONTACT_EMAIL,
+  type ContactInput,
+} from "@/lib/contact";
+import { createRateLimiter } from "@/lib/rateLimit";
 import { apiVersion, dataset, isSanityConfigured, projectId } from "@/sanity/env";
 
-const DEFAULT_CONTACT_EMAIL = "newapasaofficial@gmail.com";
-
-const contactSchema = z.object({
-  inquiryType: z.enum(["general", "collaboration"]),
-  name: z.string().trim().min(2, "Name is required").max(120),
-  email: z.string().trim().email("Valid email address is required").max(160),
-  organization: z.string().trim().max(160).optional().default(""),
-  subject: z.string().trim().max(200).optional().default(""),
-  message: z
-    .string()
-    .trim()
-    .min(15, "Message must be at least 15 characters")
-    .max(5000),
-  website: z.string().optional().default(""),
-});
+const MAX_BODY_BYTES = 32_000;
+const DELIVERY_TIMEOUT_MS = 10_000;
+const isAllowed = createRateLimiter(5, 10 * 60 * 1000);
 
 function escapeHtml(text: string): string {
   return text
@@ -28,172 +22,190 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function isFormPost(request: Request): boolean {
+  return Boolean(
+    request.headers
+      .get("content-type")
+      ?.startsWith("application/x-www-form-urlencoded")
+  );
+}
+
+/** Without JavaScript the browser posts the form itself and needs a page back. */
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = contactSchema.safeParse(body);
+  const response = await handleInquiry(request);
+  if (!isFormPost(request)) return response;
+  const result = response.ok ? "sent" : "failed";
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/contact?result=${result}` },
+  });
+}
 
-    if (!parsed.success) {
-      const firstError =
-        parsed.error.issues[0]?.message || "Invalid form submission.";
-      return NextResponse.json(
-        { success: false, error: firstError },
-        { status: 400 }
-      );
-    }
+function fail(error: string, status: number) {
+  return NextResponse.json({ success: false, error }, { status });
+}
 
-    // Honeypot spam check: silently accept without forwarding
-    if (parsed.data.website && parsed.data.website.trim().length > 0) {
-      return NextResponse.json({
-        success: true,
-        message: "Thank you for your inquiry.",
-      });
-    }
+async function saveToSanity(inquiry: ContactInput, submittedAt: string) {
+  const token = process.env.SANITY_API_WRITE_TOKEN;
+  if (!isSanityConfigured || !token) return false;
 
-    const contactEmail = process.env.CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL;
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const resendFromEmail =
-      process.env.RESEND_FROM_EMAIL || "Newa Pasa <onboarding@resend.dev>";
-    const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
-    const sanityWriteToken = process.env.SANITY_API_WRITE_TOKEN;
-    const submittedAt = new Date().toISOString();
+  const client = createClient({
+    projectId,
+    dataset,
+    apiVersion,
+    useCdn: false,
+    token,
+  });
+  await client.create({
+    // The dot matters: Sanity never returns documents whose ID contains one to
+    // unauthenticated requests, even in a public dataset. Without it, anyone
+    // could read the sender's name, email and message.
+    _id: `contactInquiry.${randomUUID()}`,
+    _type: "contactInquiry",
+    inquiryType: inquiry.inquiryType,
+    name: inquiry.name,
+    email: inquiry.email,
+    organization: inquiry.organization || undefined,
+    subject: inquiry.subject || undefined,
+    message: inquiry.message,
+    status: "new",
+    submittedAt,
+  });
+  return true;
+}
 
-    let savedToSanity = false;
-    let deliveredByEmailOrWebhook = false;
+async function sendEmail(inquiry: ContactInput, submittedAt: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
 
-    // 1. Persist inquiry in Sanity CMS when write token is available
-    if (isSanityConfigured && sanityWriteToken) {
-      try {
-        const writeClient = createClient({
-          projectId,
-          dataset,
-          apiVersion,
-          useCdn: false,
-          token: sanityWriteToken,
-        });
-        await writeClient.create({
-          _type: "contactInquiry",
-          inquiryType: parsed.data.inquiryType,
-          name: parsed.data.name,
-          email: parsed.data.email,
-          organization: parsed.data.organization || undefined,
-          subject: parsed.data.subject || undefined,
-          message: parsed.data.message,
-          status: "new",
-          submittedAt,
-        });
-        savedToSanity = true;
-      } catch (err) {
-        console.error("[Contact Sanity Save Error]:", err);
-      }
-    }
+  const typeLabel =
+    inquiry.inquiryType === "collaboration"
+      ? "Collaboration Proposal"
+      : "General Inquiry";
+  const row = (label: string, value: string) =>
+    value
+      ? `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`
+      : "";
 
-    // 2. Send email via Resend API when RESEND_API_KEY is configured
-    if (resendApiKey) {
-      const typeLabel =
-        parsed.data.inquiryType === "collaboration"
-          ? "Collaboration Proposal"
-          : "General Inquiry";
-      const emailSubject = parsed.data.subject
-        ? `[Newa Pasa ${typeLabel}] ${parsed.data.subject}`
-        : `[Newa Pasa ${typeLabel}] Message from ${parsed.data.name}`;
-
-      const htmlBody = `
-        <h2>New ${escapeHtml(typeLabel)}</h2>
-        <p><strong>Name:</strong> ${escapeHtml(parsed.data.name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(parsed.data.email)}</p>
-        ${parsed.data.organization ? `<p><strong>Organization:</strong> ${escapeHtml(parsed.data.organization)}</p>` : ""}
-        ${parsed.data.subject ? `<p><strong>Subject:</strong> ${escapeHtml(parsed.data.subject)}</p>` : ""}
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
+    body: JSON.stringify({
+      from:
+        process.env.RESEND_FROM_EMAIL || "Newa Pasa <onboarding@resend.dev>",
+      to: [process.env.CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL],
+      reply_to: inquiry.email,
+      subject: `[Newa Pasa ${typeLabel}] ${inquiry.subject || `Message from ${inquiry.name}`}`,
+      html: `
+        <h2>New ${typeLabel}</h2>
+        ${row("Name", inquiry.name)}
+        ${row("Email", inquiry.email)}
+        ${row("Organization", inquiry.organization)}
+        ${row("Subject", inquiry.subject)}
         <p><strong>Message:</strong></p>
-        <p style="white-space: pre-line;">${escapeHtml(parsed.data.message)}</p>
+        <p style="white-space: pre-line;">${escapeHtml(inquiry.message)}</p>
         <hr />
-        <p style="font-size: 12px; color: #666;">Submitted at ${escapeHtml(submittedAt)}</p>
-      `;
+        <p style="font-size: 12px; color: #666;">Submitted at ${submittedAt}</p>
+      `,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Resend ${response.status}: ${await response.text()}`);
+  }
+  return true;
+}
 
-      const resendResponse = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: resendFromEmail,
-          to: [contactEmail],
-          reply_to: parsed.data.email,
-          subject: emailSubject,
-          html: htmlBody,
-        }),
-      });
+async function sendWebhook(inquiry: ContactInput, submittedAt: string) {
+  const url = process.env.CONTACT_WEBHOOK_URL;
+  if (!url) return false;
 
-      if (!resendResponse.ok) {
-        const errText = await resendResponse.text();
-        console.error("[Contact Resend Error]:", errText);
-        if (!savedToSanity) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: "Failed to deliver inquiry email. Please try again later.",
-            },
-            { status: 502 }
-          );
-        }
-      } else {
-        deliveredByEmailOrWebhook = true;
-      }
+  const secret = process.env.CONTACT_FORM_SECRET;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(secret ? { "X-Contact-Secret": secret } : {}),
+    },
+    signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
+    body: JSON.stringify({
+      to: process.env.CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL,
+      ...inquiry,
+      submittedAt,
+    }),
+  });
+  if (!response.ok) throw new Error(`Webhook ${response.status}`);
+  return true;
+}
+
+async function handleInquiry(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!isAllowed(ip)) {
+    return fail(
+      "You have sent several messages in a short time. Please wait ten minutes and try again.",
+      429
+    );
+  }
+
+  let body: unknown;
+  try {
+    const raw = await request.text();
+    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) {
+      return fail("Your message is too long.", 413);
     }
+    body = isFormPost(request)
+      ? Object.fromEntries(new URLSearchParams(raw))
+      : JSON.parse(raw);
+  } catch {
+    return fail("Malformed request payload.", 400);
+  }
 
-    // 3. Optional external webhook delivery (e.g. Formspree, Make, or Slack)
-    if (webhookUrl) {
-      const webhookResponse = await fetch(webhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(process.env.CONTACT_FORM_SECRET
-            ? { "X-Contact-Secret": process.env.CONTACT_FORM_SECRET }
-            : {}),
-        },
-        body: JSON.stringify({
-          to: contactEmail,
-          ...parsed.data,
-          submittedAt,
-        }),
-      });
+  const parsed = contactSchema.safeParse(body);
+  if (!parsed.success) {
+    return fail(
+      parsed.error.issues[0]?.message || "Invalid form submission.",
+      400
+    );
+  }
 
-      if (!webhookResponse.ok) {
-        if (!savedToSanity && !deliveredByEmailOrWebhook) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: "Failed to deliver inquiry. Please try again later.",
-            },
-            { status: 502 }
-          );
-        }
-      } else {
-        deliveredByEmailOrWebhook = true;
-      }
-    }
+  // Honeypot: answer as if it worked so bots do not adapt.
+  if (parsed.data.website.trim()) {
+    return NextResponse.json({
+      success: true,
+      message: "Thank you for your inquiry.",
+    });
+  }
 
-    if (!savedToSanity && !deliveredByEmailOrWebhook) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Contact delivery is not configured yet. Please email newapasaofficial@gmail.com directly.",
-        },
-        { status: 503 }
-      );
-    }
+  // Every configured channel is tried; one success is enough.
+  const submittedAt = new Date().toISOString();
+  const results = await Promise.allSettled([
+    saveToSanity(parsed.data, submittedAt),
+    sendEmail(parsed.data, submittedAt),
+    sendWebhook(parsed.data, submittedAt),
+  ]);
 
+  const failures = results.filter((r) => r.status === "rejected");
+  for (const failure of failures) {
+    console.error("[Contact delivery error]:", failure.reason);
+  }
+
+  if (results.some((r) => r.status === "fulfilled" && r.value)) {
     return NextResponse.json({
       success: true,
       message:
-        "Thank you for reaching out to Newa Pasa. Our team has received your inquiry.",
+        "Thank you for writing to Newa Pasa. We have received your message.",
     });
-  } catch {
-    return NextResponse.json(
-      { success: false, error: "Malformed request payload." },
-      { status: 400 }
-    );
   }
+
+  if (failures.length === 0) {
+    console.error("[Contact delivery error]: no delivery channel is configured");
+  }
+  return fail(
+    `We could not send your message. Please email ${DEFAULT_CONTACT_EMAIL} instead.`,
+    failures.length > 0 ? 502 : 503
+  );
 }

@@ -110,7 +110,9 @@ export function buildVideoJsonLd(project: Project) {
     url: pageUrl,
     ...(thumbnailUrl ? { thumbnailUrl: [thumbnailUrl] } : {}),
     uploadDate: project.projectDate || project._createdAt,
-    ...(project.youtubeUrl ? { contentUrl: project.youtubeUrl } : {}),
+    ...(project.durationSeconds
+      ? { duration: `PT${project.durationSeconds}S` }
+      : {}),
     ...(videoId
       ? { embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}` }
       : {}),

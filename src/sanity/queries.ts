@@ -2,6 +2,8 @@ import { groq } from "next-sanity";
 import { sanityFetch } from "./client";
 import { YOUTUBE_PROJECTS } from "@/data/youtubeProjects";
 import { buildPaginationMeta, type PaginatedResult } from "@/lib/pagination";
+import { extractYouTubeId } from "@/lib/utils";
+import { resolveIsIndexable } from "@/lib/metadata";
 import {
   COLLABORATIONS_PER_PAGE,
   PROJECT_CATEGORIES,
@@ -38,6 +40,9 @@ const SEO_PROJECTION = `{
   twitterImage ${IMAGE_PROJECTION}
 }`;
 
+/** Minutes at 200 words a minute, rounded up. */
+const READING_TIME = `"estimatedReadingTime": round(count(string::split(pt::text(body), " ")) / 200 + 0.49)`;
+
 const ARTICLE_LIST_PROJECTION = `{
   _id,
   title,
@@ -61,7 +66,7 @@ const ARTICLE_LIST_PROJECTION = `{
   featured,
   publishedAt,
   updatedAt,
-  "estimatedReadingTime": round(length(pt::text(body)) / 5 / 200)
+  ${READING_TIME}
 }`;
 
 const PROJECT_PROJECTION = `{
@@ -86,6 +91,23 @@ const PROJECT_PROJECTION = `{
     ogImage ${IMAGE_PROJECTION},
     twitterImage ${IMAGE_PROJECTION}
   }
+}`;
+
+/** Everything a listing needs, without the long-form body and gallery. */
+const PROJECT_LIST_PROJECTION = `{
+  _id,
+  _createdAt,
+  _updatedAt,
+  title,
+  "slug": slug.current,
+  category,
+  summary,
+  coverImage ${IMAGE_PROJECTION},
+  youtubeUrl,
+  projectDate,
+  featured,
+  status,
+  seo { isIndexable, noIndex }
 }`;
 
 export async function getSiteSettings(): Promise<SiteSettings | null> {
@@ -116,7 +138,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
 }
 
 export async function getHomepage(): Promise<HomepageData | null> {
-  return sanityFetch<HomepageData>({
+  const homepage = await sanityFetch<HomepageData>({
     query: groq`*[_type == "homepage"][0]{
       heroSubheading,
       heroHeading,
@@ -137,6 +159,12 @@ export async function getHomepage(): Promise<HomepageData | null> {
     }`,
     tags: ["homepage", "article", "project"],
   });
+  return (
+    homepage && {
+      ...homepage,
+      featuredProjects: homepage.featuredProjects?.map(withArchiveDetails),
+    }
+  );
 }
 
 export async function getAboutPage(): Promise<AboutPageData | null> {
@@ -164,6 +192,7 @@ export async function getArticles(options?: {
   search?: string;
   limit?: number;
   offset?: number;
+  featuredFirst?: boolean;
 }): Promise<{ articles: ArticleListItem[]; total: number }> {
   const filters = [
     '_type == "article"',
@@ -189,6 +218,9 @@ export async function getArticles(options?: {
   }
 
   const filterClause = filters.join(" && ");
+  const order = options?.featuredFirst
+    ? "coalesce(featured, false) desc, coalesce(publishedAt, _createdAt) desc"
+    : "coalesce(publishedAt, _createdAt) desc";
   const start = options?.offset ?? 0;
   const end = options?.limit ? start + options.limit : start + 50;
 
@@ -197,7 +229,7 @@ export async function getArticles(options?: {
     total: number;
   }>({
     query: groq`{
-      "articles": *[${filterClause}] | order(coalesce(publishedAt, _createdAt) desc) [${start}...${end}] ${ARTICLE_LIST_PROJECTION},
+      "articles": *[${filterClause}] | order(${order}) [${start}...${end}] ${ARTICLE_LIST_PROJECTION},
       "total": count(*[${filterClause}])
     }`,
     params,
@@ -205,14 +237,6 @@ export async function getArticles(options?: {
   });
 
   return result ?? { articles: [], total: 0 };
-}
-
-export async function getFeaturedArticles(): Promise<ArticleListItem[]> {
-  const result = await sanityFetch<ArticleListItem[]>({
-    query: groq`*[_type == "article" && status == "published" && featured == true && !(_id in path("drafts.**"))] | order(coalesce(publishedAt, _createdAt) desc) [0...3] ${ARTICLE_LIST_PROJECTION}`,
-    tags: ["article"],
-  });
-  return result ?? [];
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
@@ -223,6 +247,7 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
       _updatedAt,
       title,
       "slug": slug.current,
+      ${READING_TIME},
       excerpt,
       coverImage ${IMAGE_PROJECTION},
       author->{
@@ -297,50 +322,72 @@ export async function getCategories(): Promise<Category[]> {
       description,
       image ${IMAGE_PROJECTION},
       isIndexable,
+      "articleCount": count(*[_type == "article" && status == "published" && category._ref == ^._id]),
       seo ${SEO_PROJECTION}
     }`,
-    tags: ["category"],
+    tags: ["category", "article"],
   });
   return result ?? [];
 }
 
 export async function getTags(): Promise<Tag[]> {
   const result = await sanityFetch<Tag[]>({
-    query: groq`*[_type == "tag"] | order(name asc) {
+    query: groq`*[_type == "tag" && count(*[_type == "article" && status == "published" && references(^._id)]) > 0] | order(name asc) {
       _id,
       name,
       "slug": slug.current
     }`,
-    tags: ["tag"],
+    tags: ["tag", "article"],
   });
   return result ?? [];
 }
 
-export async function getProjects(category?: string): Promise<Project[]> {
-  const filterClause = category
-    ? `_type == "project" && status == "published" && !(_id in path("drafts.**")) && category == $category`
-    : `_type == "project" && status == "published" && !(_id in path("drafts.**"))`;
+const archiveByVideoId = new Map(
+  YOUTUBE_PROJECTS.map((project) => [
+    extractYouTubeId(project.youtubeUrl),
+    project,
+  ])
+);
 
-  const result =
+/** Fills in the date and running time that a CMS entry may leave blank. */
+function withArchiveDetails(project: Project): Project {
+  const archived = archiveByVideoId.get(extractYouTubeId(project.youtubeUrl));
+  if (!archived) return project;
+  return {
+    ...project,
+    projectDate: project.projectDate || archived.projectDate,
+    durationSeconds: project.durationSeconds || archived.durationSeconds,
+  };
+}
+
+function projectTime(project: Project): number {
+  return new Date(project.projectDate || project._createdAt).getTime() || 0;
+}
+
+/**
+ * CMS projects merged with the static YouTube archive, newest first. A film
+ * present in both is identified by its video ID, because the same video can
+ * be written as youtu.be/ID or youtube.com/watch?v=ID. The CMS entry wins.
+ */
+export async function getProjects(): Promise<Project[]> {
+  const cmsProjects =
     (await sanityFetch<Project[]>({
-      query: groq`*[${filterClause}] | order(coalesce(projectDate, _createdAt) desc) ${PROJECT_PROJECTION}`,
-      params: category ? { category } : {},
+      query: groq`*[_type == "project" && status == "published" && !(_id in path("drafts.**")) && defined(slug.current)] ${PROJECT_LIST_PROJECTION}`,
       tags: ["project"],
     })) ?? [];
 
-  const existingSlugs = new Set(result.map((p) => p.slug));
-  const existingUrls = new Set(
-    result.map((p) => p.youtubeUrl).filter(Boolean)
+  const cmsSlugs = new Set(cmsProjects.map((p) => p.slug));
+  const cmsVideoIds = new Set(
+    cmsProjects.map((p) => extractYouTubeId(p.youtubeUrl)).filter(Boolean)
+  );
+  const archiveOnly = YOUTUBE_PROJECTS.filter(
+    (p) =>
+      !cmsSlugs.has(p.slug) && !cmsVideoIds.has(extractYouTubeId(p.youtubeUrl))
   );
 
-  const youtubeExtras = YOUTUBE_PROJECTS.filter((project) => {
-    if (category && project.category !== category) return false;
-    if (existingSlugs.has(project.slug)) return false;
-    if (project.youtubeUrl && existingUrls.has(project.youtubeUrl)) return false;
-    return true;
-  });
-
-  return [...result, ...youtubeExtras];
+  return [...cmsProjects.map(withArchiveDetails), ...archiveOnly].sort(
+    (a, b) => projectTime(b) - projectTime(a)
+  );
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
@@ -351,10 +398,19 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   });
 
   if (project) {
-    return project;
+    return withArchiveDetails(project);
   }
 
-  return YOUTUBE_PROJECTS.find((p) => p.slug === slug) ?? null;
+  const archived = YOUTUBE_PROJECTS.find((p) => p.slug === slug);
+  if (!archived) return null;
+
+  // Superseded by a CMS entry for the same film: return that one, so the page
+  // can redirect to its canonical address.
+  const videoId = extractYouTubeId(archived.youtubeUrl);
+  const replacement = (await getProjects()).find(
+    (p) => p.slug !== slug && extractYouTubeId(p.youtubeUrl) === videoId
+  );
+  return replacement ?? archived;
 }
 
 export async function getPaginatedProjects(options?: {
@@ -364,116 +420,31 @@ export async function getPaginatedProjects(options?: {
   pageSize?: number;
 }): Promise<PaginatedResult<Project>> {
   const pageSize = Math.max(1, options?.pageSize ?? PROJECTS_PER_PAGE);
-  const requestedPage = Math.max(1, options?.page ?? 1);
-  const category = options?.category?.trim() || undefined;
-  const search = options?.search?.trim() || undefined;
+  const search = options?.search?.trim().toLowerCase();
 
-  const filters = [
-    '_type == "project"',
-    'status == "published"',
-    '!(_id in path("drafts.**"))',
-  ];
-  const params: Record<string, unknown> = {};
-
-  if (category) {
-    filters.push("category == $category");
-    params.category = category;
-  }
-
-  if (search) {
-    filters.push("(title match $search || summary match $search)");
-    params.search = `*${search}*`;
-  }
-
-  const filterClause = filters.join(" && ");
-  const start = (requestedPage - 1) * pageSize;
-  const end = start + pageSize;
-
-  const sanityResult = await sanityFetch<{
-    items: Project[];
-    total: number;
-    existingKeys: { slug?: string; youtubeUrl?: string }[];
-  }>({
-    query: groq`{
-      "items": *[${filterClause}] | order(coalesce(projectDate, _createdAt) desc) [${start}...${end}] ${PROJECT_PROJECTION},
-      "total": count(*[${filterClause}]),
-      "existingKeys": *[${filterClause}] { "slug": slug.current, youtubeUrl }
-    }`,
-    params,
-    tags: ["project"],
+  const matches = (await getProjects()).filter((project) => {
+    if (options?.category && project.category !== options.category) return false;
+    if (!search) return true;
+    return `${project.title} ${project.summary ?? ""}`
+      .toLowerCase()
+      .includes(search);
   });
 
-  const sanityItems = sanityResult?.items ?? [];
-  const sanityTotal = sanityResult?.total ?? 0;
-  const existingSlugs = new Set(
-    (sanityResult?.existingKeys ?? []).map((k) => k.slug).filter(Boolean)
+  const pagination = buildPaginationMeta(
+    matches.length,
+    options?.page ?? 1,
+    pageSize
   );
-  const existingUrls = new Set(
-    (sanityResult?.existingKeys ?? []).map((k) => k.youtubeUrl).filter(Boolean)
-  );
+  const start = (pagination.currentPage - 1) * pageSize;
 
-  const searchLower = search?.toLowerCase();
-  const filteredYoutube = YOUTUBE_PROJECTS.filter((project) => {
-    if (category && project.category !== category) return false;
-    if (existingSlugs.has(project.slug)) return false;
-    if (project.youtubeUrl && existingUrls.has(project.youtubeUrl)) return false;
-    if (
-      searchLower &&
-      !project.title.toLowerCase().includes(searchLower) &&
-      !project.summary.toLowerCase().includes(searchLower)
-    ) {
-      return false;
-    }
-    return true;
-  });
-
-  const total = sanityTotal + filteredYoutube.length;
-  const pagination = buildPaginationMeta(total, requestedPage, pageSize);
-
-  const remainingSlots = Math.max(0, pageSize - sanityItems.length);
-  const ytStart = Math.max(0, start - sanityTotal);
-  const ytSlice =
-    remainingSlots > 0
-      ? filteredYoutube.slice(ytStart, ytStart + remainingSlots)
-      : [];
-
-  return {
-    items: [...sanityItems, ...ytSlice],
-    pagination,
-  };
+  return { items: matches.slice(start, start + pageSize), pagination };
 }
 
 export async function getActiveProjectCategories(): Promise<ProjectCategory[]> {
-  const sanityCategories = await sanityFetch<string[]>({
-    query: groq`array::unique(*[_type == "project" && status == "published" && !(_id in path("drafts.**")) && defined(category)].category)`,
-    tags: ["project"],
-  });
-
-  const activeSet = new Set<string>([
-    ...(sanityCategories ?? []),
-    ...YOUTUBE_PROJECTS.map((p) => p.category),
-  ]);
-
+  const active = new Set((await getProjects()).map((p) => p.category));
   return PROJECT_CATEGORIES.map((c) => c.value).filter((value) =>
-    activeSet.has(value)
+    active.has(value)
   );
-}
-
-export async function getTeamMembers(): Promise<TeamMember[]> {
-  const result = await sanityFetch<TeamMember[]>({
-    query: groq`*[_type == "teamMember" && visible != false] | order(order asc, name asc) {
-      _id,
-      name,
-      role,
-      bio,
-      image ${IMAGE_PROJECTION},
-      socialLinks,
-      order,
-      visible
-    }`,
-    tags: ["teamMember"],
-  });
-  return result ?? [];
 }
 
 export async function getPaginatedTeamMembers(options?: {
@@ -668,7 +639,6 @@ export async function getPublishedSlugsForSitemap(): Promise<{
 }> {
   const result = await sanityFetch<{
     articles: { slug: string; updatedAt: string }[];
-    projects: { slug: string; updatedAt: string }[];
     categories: { slug: string }[];
     collaborations: { slug: string; updatedAt: string }[];
     pages: { slug: string; updatedAt: string }[];
@@ -696,11 +666,7 @@ export async function getPublishedSlugsForSitemap(): Promise<{
         "slug": slug.current,
         "updatedAt": coalesce(updatedAt, _updatedAt)
       },
-      "projects": *[_type == "project" && status == "published" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**")) && defined(slug.current)] {
-        "slug": slug.current,
-        "updatedAt": _updatedAt
-      },
-      "categories": *[_type == "category" && isIndexable != false && seo.isIndexable != false && seo.noIndex != true && defined(slug.current)] {
+      "categories": *[_type == "category" && isIndexable != false && seo.isIndexable != false && seo.noIndex != true && defined(slug.current) && count(*[_type == "article" && status == "published" && category._ref == ^._id]) > 0] {
         "slug": slug.current
       },
       "collaborations": *[_type == "collaboration" && seo.isIndexable != false && seo.noIndex != true && !(_id in path("drafts.**"))] {
@@ -726,8 +692,8 @@ export async function getPublishedSlugsForSitemap(): Promise<{
     }`,
     tags: [
       "article",
-      "project",
       "category",
+      "page",
       "collaboration",
       "homepage",
       "aboutPage",
@@ -766,28 +732,16 @@ export async function getPublishedSlugsForSitemap(): Promise<{
   )
     excludedStaticRoutes.push("/contact");
 
-  const data = {
+  const projects = (await getProjects())
+    .filter((project) => resolveIsIndexable(undefined, project.seo))
+    .map((project) => ({ slug: project.slug, updatedAt: project._updatedAt }));
+
+  return {
     articles: result?.articles ?? [],
-    projects: result?.projects ?? [],
+    projects,
     categories: result?.categories ?? [],
     collaborations: result?.collaborations ?? [],
     pages: result?.pages ?? [],
     excludedStaticRoutes,
-  };
-
-  const existingSlugs = new Set(data.projects.map((p) => p.slug));
-  const youtubeProjectEntries = YOUTUBE_PROJECTS.filter(
-    (p) =>
-      p.seo?.isIndexable !== false &&
-      !p.seo?.noIndex &&
-      !existingSlugs.has(p.slug)
-  ).map((p) => ({
-    slug: p.slug,
-    updatedAt: p._updatedAt,
-  }));
-
-  return {
-    ...data,
-    projects: [...data.projects, ...youtubeProjectEntries],
   };
 }

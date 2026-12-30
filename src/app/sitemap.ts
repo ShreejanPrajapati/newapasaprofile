@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, ARTICLE_CATEGORIES } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 import { getPublishedSlugsForSitemap } from "@/sanity/queries";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,7 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((route) => !excludedSet.has(route))
     .map((route) => ({
       url: `${SITE_URL}${route}`,
-      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: route === "" ? 1 : 0.8,
     }));
@@ -44,14 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const categorySlugs =
-    categories.length > 0
-      ? categories.map((c) => c.slug)
-      : ARTICLE_CATEGORIES.map((c) => c.slug);
-
-  const categoryEntries = categorySlugs.map((slug) => ({
+  const categoryEntries = categories.map(({ slug }) => ({
     url: `${SITE_URL}/articles/category/${slug}`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));

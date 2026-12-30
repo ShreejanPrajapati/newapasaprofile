@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { SanityImage, SeoFields } from "@/types/sanity";
 import { getImageUrl } from "@/sanity/image";
+import { buildPageHref } from "./pagination";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./constants";
 
 interface BuildMetadataParams {
@@ -13,6 +14,8 @@ interface BuildMetadataParams {
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
+  /** Current page of a paginated list; pages after the first are canonical to themselves. */
+  page?: number;
 }
 
 export function resolveIsIndexable(
@@ -43,8 +46,10 @@ export function buildMetadata({
   type = "website",
   publishedTime,
   modifiedTime,
+  page = 1,
 }: BuildMetadataParams): Metadata {
-  const effectiveTitle = seo?.metaTitle || title || SITE_NAME;
+  const baseTitle = seo?.metaTitle || title || SITE_NAME;
+  const effectiveTitle = page > 1 ? `${baseTitle} | Page ${page}` : baseTitle;
   const effectiveDescription =
     seo?.metaDescription || description || SITE_DESCRIPTION;
 
@@ -62,8 +67,9 @@ export function buildMetadata({
     : undefined;
 
   const canonicalUrl =
-    seo?.canonicalUrl ||
-    `${SITE_URL}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+    page > 1
+      ? `${SITE_URL}${buildPageHref(pathname, page)}`
+      : seo?.canonicalUrl || `${SITE_URL}${pathname}`;
 
   const indexable = resolveIsIndexable(isIndexable, seo);
   const followable = resolveIsFollowable(seo);

@@ -3,39 +3,35 @@
 import { useState } from "react";
 import Image from "next/image";
 
-const FALLBACK_THUMBNAIL = "/images/placeholders/archive-placeholder.svg";
-
 interface ProjectThumbnailProps {
-  src: string;
-  fallbackSrc?: string | null;
+  /** Tried in order; YouTube does not have every size for every film. */
+  sources: string[];
   alt: string;
+  sizes: string;
+  priority?: boolean;
+  blurDataURL?: string;
 }
 
 export function ProjectThumbnail({
-  src,
-  fallbackSrc,
+  sources,
   alt,
+  sizes,
+  priority = false,
+  blurDataURL,
 }: ProjectThumbnailProps) {
-  const [imgSrc, setImgSrc] = useState(src || fallbackSrc || FALLBACK_THUMBNAIL);
-
-  function handleError() {
-    if (fallbackSrc && imgSrc !== fallbackSrc) {
-      setImgSrc(fallbackSrc);
-      return;
-    }
-    if (imgSrc !== FALLBACK_THUMBNAIL) {
-      setImgSrc(FALLBACK_THUMBNAIL);
-    }
-  }
+  const [index, setIndex] = useState(0);
 
   return (
     <Image
-      src={imgSrc}
+      src={sources[index]}
       alt={alt}
       fill
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-      onError={handleError}
+      sizes={sizes}
+      priority={priority}
+      placeholder={blurDataURL ? "blur" : "empty"}
+      blurDataURL={blurDataURL}
+      onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
+      className="object-cover"
     />
   );
 }

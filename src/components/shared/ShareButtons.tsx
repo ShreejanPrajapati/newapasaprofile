@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 interface ShareButtonsProps {
   url: string;
@@ -9,60 +8,51 @@ interface ShareButtonsProps {
 }
 
 export function ShareButtons({ url, title }: ShareButtonsProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   async function handleCopy() {
+    clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setStatus("copied");
     } catch {
-      // Clipboard API unavailable
+      setStatus("failed");
     }
+    timer.current = setTimeout(() => setStatus("idle"), 4000);
   }
 
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
+  const u = encodeURIComponent(url);
+  const t = encodeURIComponent(title);
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-        Share
-      </span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <span className="text-ink-soft">Share</span>
       <a
-        href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+        href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
+        className="link"
       >
         Facebook
       </a>
       <a
-        href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+        href={`https://twitter.com/intent/tweet?url=${u}&text=${t}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
+        className="link"
       >
-        X / Twitter
+        X
       </a>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="inline-flex items-center gap-1.5 border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
-      >
-        {copied ? (
-          <>
-            <Check className="h-3.5 w-3.5 text-green-700" aria-hidden="true" />
-            <span>Copied</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Copy Link</span>
-          </>
-        )}
+      <button type="button" onClick={handleCopy} className="link">
+        Copy link
       </button>
+      <span role="status" className="text-ink-soft">
+        {status === "copied" && "Link copied"}
+        {status === "failed" && "Could not copy. Use the address bar."}
+      </span>
     </div>
   );
 }

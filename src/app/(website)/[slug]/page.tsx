@@ -1,38 +1,40 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCustomPageBySlug } from "@/sanity/queries";
-import { getImageUrl } from "@/sanity/image";
+import {
+  getCustomPageBySlug,
+  getPublishedSlugsForSitemap,
+} from "@/sanity/queries";
 import { isReservedPageSlug } from "@/lib/navigation";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
-import { Container } from "@/components/layout/Container";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { decodeSlug } from "@/lib/utils";
 import { ArticleBody } from "@/components/articles/ArticleBody";
+import { Container } from "@/components/layout/Container";
+import { Caption, CmsImage } from "@/components/shared/CmsImage";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 interface CustomPageRouteProps {
   params: Promise<{ slug: string }>;
 }
 
+async function getPage(params: CustomPageRouteProps["params"]) {
+  const slug = decodeSlug((await params).slug);
+  return isReservedPageSlug(slug) ? null : getCustomPageBySlug(slug);
+}
+
+export async function generateStaticParams() {
+  const { pages } = await getPublishedSlugsForSitemap();
+  return pages
+    .filter(({ slug }) => !isReservedPageSlug(slug))
+    .map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({
   params,
 }: CustomPageRouteProps): Promise<Metadata> {
-  const { slug } = await params;
-  if (isReservedPageSlug(slug)) {
-    return buildMetadata({
-      title: "Page Not Found",
-      pathname: `/${slug}`,
-    });
-  }
-
-  const page = await getCustomPageBySlug(slug);
-  if (!page) {
-    return buildMetadata({
-      title: "Page Not Found",
-      pathname: `/${slug}`,
-    });
-  }
+  const page = await getPage(params);
+  if (!page) return { title: "Page not found" };
 
   return buildMetadata({
     title: page.title,
@@ -46,63 +48,39 @@ export async function generateMetadata({
 export default async function CustomPageRoute({
   params,
 }: CustomPageRouteProps) {
-  const { slug } = await params;
-  if (isReservedPageSlug(slug)) {
-    notFound();
-  }
-
-  const page = await getCustomPageBySlug(slug);
-  if (!page) {
-    notFound();
-  }
-
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: page.title, href: `/${page.slug}` },
-  ];
+  const page = await getPage(params);
+  if (!page) notFound();
 
   const customJsonLd = parseStructuredData(page.seo?.structuredData);
 
   return (
-    <Container size="narrow" className="py-12 sm:py-16">
-      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+    <article>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", href: "/" },
+          { name: page.title, href: `/${page.slug}` },
+        ])}
+      />
       {customJsonLd && <JsonLd data={customJsonLd} />}
-      <Breadcrumbs items={breadcrumbs} />
-
-      <header className="max-w-3xl space-y-4 border-b border-[var(--color-border)] pb-8">
-        <h1 className="font-editorial break-words text-4xl font-semibold tracking-tight text-[var(--color-charcoal)] sm:text-5xl">
-          {page.title}
-        </h1>
-        {page.subtitle && (
-          <p className="font-editorial text-lg leading-relaxed text-[var(--color-charcoal-muted)] sm:text-xl">
-            {page.subtitle}
-          </p>
-        )}
-      </header>
-
-      {page.coverImage?.asset && (
-        <figure className="mt-8">
-          <div className="relative aspect-[16/9] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory-muted)]">
-            <Image
-              src={getImageUrl(page.coverImage, { width: 1400, height: 788 })}
-              alt={page.coverImage.alt || page.title}
-              fill
+      <PageHeader title={page.title} intro={page.subtitle} />
+      <Container size="reading" className="py-16 sm:py-24">
+        {page.coverImage?.asset && (
+          <figure className="mb-12">
+            <CmsImage
+              image={page.coverImage}
+              fallbackAlt={page.title}
+              width={1600}
+              sizes="(min-width: 56rem) 800px, 92vw"
               priority
-              sizes="(max-width: 1024px) 100vw, 768px"
-              className="object-cover"
+              className="h-auto max-h-[85vh] w-full object-contain object-left"
             />
-          </div>
-          {page.coverImage.caption && (
-            <figcaption className="mt-2.5 text-xs text-[var(--color-charcoal-muted)]">
-              {page.coverImage.caption}
-            </figcaption>
-          )}
-        </figure>
-      )}
-
-      <div className="mt-10">
-        <ArticleBody body={page.content} />
-      </div>
-    </Container>
+            <Caption image={page.coverImage} />
+          </figure>
+        )}
+        <div className="max-w-[42.5rem]">
+          <ArticleBody body={page.content} />
+        </div>
+      </Container>
+    </article>
   );
 }

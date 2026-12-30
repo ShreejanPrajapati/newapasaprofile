@@ -11,10 +11,3 @@ export const isSanityConfigured = Boolean(
   projectId && /^[a-z0-9-]+$/.test(projectId)
 );
 
-export function assertSanityEnv(): void {
-  if (!isSanityConfigured) {
-    throw new Error(
-      "Missing or invalid NEXT_PUBLIC_SANITY_PROJECT_ID. Add it to your .env.local file."
-    );
-  }
-}

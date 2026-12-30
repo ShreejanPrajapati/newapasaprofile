@@ -1,197 +1,124 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import { MAIN_NAV_LINKS } from "@/lib/constants";
 import type { HeaderNavItem } from "@/types/page";
+import { isNavItemActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { NavLink } from "./NavLink";
 
-export function Navigation({
-  hasWork = true,
-  items,
-}: {
-  hasWork?: boolean;
-  items?: HeaderNavItem[];
-}) {
+const ITEM =
+  "inline-flex min-h-11 items-center gap-1 border-b-[3px] border-t-[3px] border-t-transparent font-semibold transition-colors";
+
+function itemClass(active: boolean) {
+  return cn(
+    ITEM,
+    active ? "border-b-red" : "border-b-transparent hover:text-red"
+  );
+}
+
+export function Navigation({ items }: { items: HeaderNavItem[] }) {
   const pathname = usePathname();
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  const navItems: HeaderNavItem[] =
-    items ??
-    MAIN_NAV_LINKS.filter((link) => hasWork || link.href !== "/work").map(
-      (link) => ({
-        id: `static-${link.href}`,
-        label: link.label,
-        href: link.href,
-      })
-    );
+  useEffect(() => setOpenId(null), [pathname]);
 
   useEffect(() => {
-    setOpenDropdownId(null);
-  }, [pathname]);
-
-  useEffect(() => {
-    function handleOutside(event: MouseEvent) {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenDropdownId(null);
-      }
+    if (!openId) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!navRef.current?.contains(event.target as Node)) setOpenId(null);
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpenDropdownId(null);
-      }
+      if (event.key !== "Escape") return;
+      setOpenId(null);
+      document.getElementById(`nav-toggle-${openId}`)?.focus();
     }
-    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [openId]);
 
   return (
-    <nav ref={navRef} aria-label="Main navigation" className="hidden md:block">
-      <ul className="flex items-center gap-7">
-        {navItems.map((item) => {
-          const hasChildren =
-            Boolean(item.isDropdown) && (item.children?.length ?? 0) > 0;
-          const isChildActive = Boolean(
-            item.children?.some(
-              (c) => pathname === c.href || pathname.startsWith(`${c.href}/`)
-            )
-          );
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname === item.href ||
-                pathname.startsWith(`${item.href}/`) ||
-                isChildActive;
-          const isOpen = openDropdownId === item.id;
+    <nav ref={navRef} aria-label="Main" className="hidden lg:block">
+      <ul className="flex flex-wrap items-center justify-end gap-x-7">
+        {items.map((item) => {
+          const active = isNavItemActive(item, pathname);
 
-          if (hasChildren) {
+          if (!item.isDropdown || !item.children?.length) {
             return (
-              <li
-                key={item.id}
-                className="relative"
-                onMouseEnter={() => setOpenDropdownId(item.id)}
-                onMouseLeave={() => setOpenDropdownId(null)}
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-haspopup="menu"
-                  onClick={() =>
-                    setOpenDropdownId((prev) =>
-                      prev === item.id ? null : item.id
-                    )
-                  }
-                  className={cn(
-                    "relative inline-flex items-center gap-1 py-1 text-sm font-medium transition-colors",
-                    isActive
-                      ? "text-[var(--color-heritage-red)]"
-                      : "text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                  )}
+              <li key={item.id}>
+                <NavLink
+                  href={item.href}
+                  openInNewTab={item.openInNewTab}
+                  current={active}
+                  className={itemClass(active)}
                 >
-                  <span>{item.label}</span>
-                  <ChevronDown
-                    className={cn(
-                      "h-3.5 w-3.5 transition-transform",
-                      isOpen && "rotate-180"
-                    )}
-                    aria-hidden="true"
-                  />
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[var(--color-heritage-red)]"
-                    />
-                  )}
-                </button>
-
-                {isOpen && (
-                  <div
-                    role="menu"
-                    className="absolute left-0 top-full z-50 min-w-[220px] pt-2"
-                  >
-                    <ul className="border border-[var(--color-border)] bg-[var(--color-ivory)] py-2 shadow-sm">
-                      {item.href && item.href !== "#" && (
-                        <li role="none">
-                          <Link
-                            role="menuitem"
-                            href={item.href}
-                            target={item.openInNewTab ? "_blank" : undefined}
-                            rel={
-                              item.openInNewTab
-                                ? "noopener noreferrer"
-                                : undefined
-                            }
-                            onClick={() => setOpenDropdownId(null)}
-                            className="block border-b border-[var(--color-border)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)] transition-colors hover:bg-[var(--color-ivory-muted)] hover:text-[var(--color-heritage-red)]"
-                          >
-                            {item.label} Overview
-                          </Link>
-                        </li>
-                      )}
-                      {item.children?.map((child) => {
-                        const childActive =
-                          pathname === child.href ||
-                          pathname.startsWith(`${child.href}/`);
-                        return (
-                          <li key={child.id} role="none">
-                            <Link
-                              role="menuitem"
-                              href={child.href}
-                              target={child.openInNewTab ? "_blank" : undefined}
-                              rel={
-                                child.openInNewTab
-                                  ? "noopener noreferrer"
-                                  : undefined
-                              }
-                              onClick={() => setOpenDropdownId(null)}
-                              className={cn(
-                                "block px-4 py-2 text-sm transition-colors hover:bg-[var(--color-ivory-muted)]",
-                                childActive
-                                  ? "font-medium text-[var(--color-heritage-red)]"
-                                  : "text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                              )}
-                            >
-                              {child.label}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
+                  {item.label}
+                </NavLink>
               </li>
             );
           }
 
+          const isOpen = openId === item.id;
           return (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                target={item.openInNewTab ? "_blank" : undefined}
-                rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "relative py-1 text-sm font-medium transition-colors",
-                  isActive
-                    ? "text-[var(--color-heritage-red)]"
-                    : "text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                )}
+            <li
+              key={item.id}
+              className="relative"
+              // Mouse only: a tap also fires pointerenter, and the click that
+              // follows would close the menu again.
+              onPointerEnter={(e) =>
+                e.pointerType === "mouse" && setOpenId(item.id)
+              }
+              onPointerLeave={(e) =>
+                e.pointerType === "mouse" && setOpenId(null)
+              }
+            >
+              <button
+                id={`nav-toggle-${item.id}`}
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`nav-list-${item.id}`}
+                onClick={(e) => {
+                  // Hover has already opened it for a mouse; keep it open.
+                  const byMouse =
+                    (e.nativeEvent as PointerEvent).pointerType === "mouse";
+                  setOpenId(isOpen && !byMouse ? null : item.id);
+                }}
+                className={itemClass(active)}
               >
                 {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[var(--color-heritage-red)]"
-                  />
-                )}
-              </Link>
+                <ChevronDown
+                  className={cn("size-4 transition-transform", isOpen && "rotate-180")}
+                  aria-hidden="true"
+                />
+              </button>
+              <ul
+                id={`nav-list-${item.id}`}
+                hidden={!isOpen}
+                className="absolute right-0 top-full min-w-60 border border-ink bg-paper py-2"
+              >
+                {[
+                  { ...item, id: `${item.id}-self`, label: `About ${item.label}` },
+                  ...item.children,
+                ].map((child) => (
+                  <li key={child.id}>
+                    <NavLink
+                      href={child.href}
+                      openInNewTab={child.openInNewTab}
+                      current={pathname === child.href}
+                      onClick={() => setOpenId(null)}
+                      className="block px-5 py-2.5 hover:bg-tint hover:text-red aria-[current=page]:font-semibold"
+                    >
+                      {child.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
             </li>
           );
         })}

@@ -12,7 +12,7 @@ An independent cultural media, documentary archive, and editorial publication de
 ## Architecture & Stack
 
 - **Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide React
-- **Typography:** Newsreader + Noto Serif Devanagari (editorial serif) and Plus Jakarta Sans + Noto Sans Devanagari (UI sans-serif), supporting English, Nepali Devanagari, and Nepal Bhasa Unicode
+- **Typography:** Anek Latin (headings, UI), Newsreader (reading text), Noto Sans Devanagari (Nepali and Nepal Bhasa). See `docs/DESIGN_SYSTEM.md`
 - **CMS:** Sanity v3 (`next-sanity`, Sanity Studio, Portable Text, Sanity Image Pipeline)
 - **Validation:** Zod (client & server validation on `/api/contact`)
 - **Hosting:** Vercel + Sanity Cloud
@@ -42,11 +42,14 @@ Required variables:
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Your Sanity project ID |
 | `NEXT_PUBLIC_SANITY_DATASET` | Dataset name (default: `production`) |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Sanity API version (e.g. `2025-03-01`) |
-| `SANITY_API_READ_TOKEN` | Server-only read token (never expose to client) |
 | `SANITY_REVALIDATE_SECRET` | Shared secret for `/api/revalidate` webhook |
 | `NEXT_PUBLIC_SITE_URL` | `https://newapasa.vercel.app` (or `http://localhost:3000` locally) |
 | `CONTACT_EMAIL` | Destination email for contact/collaboration inquiries |
-| `CONTACT_FORM_SECRET` | Optional secret header sent to `CONTACT_WEBHOOK_URL` |
+| `SANITY_API_WRITE_TOKEN` | Server-only token that saves contact inquiries to Sanity |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Sends contact inquiries by email through Resend |
+| `CONTACT_WEBHOOK_URL`, `CONTACT_FORM_SECRET` | Forwards inquiries to a webhook, with an optional secret header |
+
+The contact form needs at least one delivery channel: Sanity, Resend or a webhook. Without one it tells visitors to email instead.
 
 ### 3. Run Development Server
 
@@ -56,6 +59,14 @@ npm run dev
 
 - Public website: `http://localhost:3000`
 - Sanity Studio: `http://localhost:3000/studio`
+
+### 4. Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
 ---
 
@@ -83,7 +94,7 @@ Newa Pasa uses Sanity's native Draft/Publish lifecycle paired with an explicit `
 In **Sanity Manage → API → Webhooks**, create a webhook:
 - **URL:** `https://newapasa.vercel.app/api/revalidate`
 - **Trigger on:** Create, Update, Delete
-- **Filter:** `_type in ["article", "project", "homepage", "aboutPage", "siteSettings", "teamMember", "collaboration", "category", "tag"]`
+- **Filter:** `_type in ["article", "project", "homepage", "aboutPage", "siteSettings", "teamMember", "collaboration", "category", "tag", "page"]`
 - **HTTP Headers:** `x-sanity-webhook-secret: <your SANITY_REVALIDATE_SECRET>`
 
 ---

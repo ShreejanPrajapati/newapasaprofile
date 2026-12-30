@@ -1,64 +1,40 @@
-import { Instagram, Facebook, Youtube, Globe } from "lucide-react";
 import type { SocialLinksData } from "@/types/global";
 import { cn } from "@/lib/utils";
 
+const NETWORKS: { key: keyof SocialLinksData; name: string }[] = [
+  { key: "youtube", name: "YouTube" },
+  { key: "instagram", name: "Instagram" },
+  { key: "facebook", name: "Facebook" },
+  { key: "tiktok", name: "TikTok" },
+  { key: "twitter", name: "X" },
+];
+
 interface SocialLinksProps {
   links?: SocialLinksData | null;
+  /** Whose profiles these are, for screen readers. */
+  owner: string;
   className?: string;
-  showLabels?: boolean;
 }
 
-export function SocialLinks({
-  links,
-  className,
-  showLabels = false,
-}: SocialLinksProps) {
-  const items = [
-    {
-      name: "Instagram",
-      href: links?.instagram,
-      icon: Instagram,
-    },
-    {
-      name: "Facebook",
-      href: links?.facebook,
-      icon: Facebook,
-    },
-    {
-      name: "YouTube",
-      href: links?.youtube,
-      icon: Youtube,
-    },
-    {
-      name: "X / Twitter",
-      href: links?.twitter,
-      icon: Globe,
-    },
-  ].filter((item): item is { name: string; href: string; icon: typeof Instagram } =>
-    Boolean(item.href)
-  );
-
+export function SocialLinks({ links, owner, className }: SocialLinksProps) {
+  const items = NETWORKS.filter(({ key }) => links?.[key]?.trim());
   if (items.length === 0) return null;
 
   return (
-    <ul className={cn("flex flex-wrap items-center gap-4", className)}>
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <li key={item.name}>
-            <a
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.name}
-              className="inline-flex items-center gap-2 text-sm text-[var(--color-charcoal-muted)] transition-colors hover:text-[var(--color-heritage-red)]"
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {showLabels && <span>{item.name}</span>}
-            </a>
-          </li>
-        );
-      })}
+    <ul className={cn("flex flex-wrap gap-x-5 gap-y-1", className)}>
+      {items.map(({ key, name }) => (
+        <li key={key}>
+          <a
+            href={links?.[key]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link"
+          >
+            {name}
+            <span className="sr-only"> profile of {owner}</span>
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }

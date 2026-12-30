@@ -1,167 +1,108 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { MAIN_NAV_LINKS } from "@/lib/constants";
+import { Menu, X } from "lucide-react";
 import type { HeaderNavItem } from "@/types/page";
-import { cn } from "@/lib/utils";
+import { isNavItemActive } from "@/lib/navigation";
+import { NavLink } from "./NavLink";
 
-export function MobileNavigation({
-  hasWork = true,
-  items,
-}: {
-  hasWork?: boolean;
-  items?: HeaderNavItem[];
-}) {
-  const [open, setOpen] = useState(false);
-  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
+export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  const navItems: HeaderNavItem[] =
-    items ??
-    MAIN_NAV_LINKS.filter((link) => hasWork || link.href !== "/work").map(
-      (link) => ({
-        id: `static-${link.href}`,
-        label: link.label,
-        href: link.href,
-      })
-    );
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    }
+    // The menu covers the page, so leaving it with Tab closes it.
+    function handleFocusIn(event: FocusEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    // Rotating a tablet can reveal the desktop navigation.
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const handleDesktop = () => desktop.matches && setOpen(false);
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("focusin", handleFocusIn);
+    desktop.addEventListener("change", handleDesktop);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocusIn);
+      desktop.removeEventListener("change", handleDesktop);
+    };
+  }, [open]);
+
+  const close = () => setOpen(false);
 
   return (
-    <div className="md:hidden">
+    <div ref={rootRef} className="lg:hidden">
       <button
+        ref={toggleRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-controls="mobile-nav-menu"
-        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border)] text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
+        onClick={() => setOpen((value) => !value)}
+        className="-mr-2 inline-flex min-h-12 items-center gap-2 px-2 font-semibold"
       >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        {open ? (
+          <X className="size-6" aria-hidden="true" />
+        ) : (
+          <Menu className="size-6" aria-hidden="true" />
+        )}
+        {open ? "Close" : "Menu"}
       </button>
 
-      {open && (
-        <div
-          id="mobile-nav-menu"
-          className="absolute inset-x-0 top-full z-50 border-b border-[var(--color-border)] bg-[var(--color-ivory)] px-5 py-6"
-        >
-          <nav aria-label="Mobile navigation">
-            <ul className="flex flex-col divide-y divide-[var(--color-border)]">
-              {navItems.map((item) => {
-                const hasChildren =
-                  Boolean(item.isDropdown) && (item.children?.length ?? 0) > 0;
-                const isChildActive = Boolean(
-                  item.children?.some(
-                    (c) =>
-                      pathname === c.href || pathname.startsWith(`${c.href}/`)
-                  )
-                );
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`) ||
-                      isChildActive;
-                const isExpanded = expandedGroupId === item.id;
-
-                if (hasChildren) {
-                  return (
-                    <li key={item.id} className="py-1">
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        onClick={() =>
-                          setExpandedGroupId((prev) =>
-                            prev === item.id ? null : item.id
-                          )
-                        }
-                        className={cn(
-                          "flex w-full items-center justify-between py-3 text-base font-medium transition-colors",
-                          isActive
-                            ? "text-[var(--color-heritage-red)]"
-                            : "text-[var(--color-charcoal)]"
-                        )}
+      <nav
+        id="mobile-nav-menu"
+        aria-label="Main"
+        hidden={!open}
+        className="on-dark absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-haku px-5 pb-12 pt-4 text-ink-invert sm:px-8"
+      >
+        <ul>
+          {items.map((item) => (
+            <li key={item.id} className="border-b border-haku-line">
+              <NavLink
+                href={item.href}
+                openInNewTab={item.openInNewTab}
+                current={isNavItemActive(item, pathname)}
+                onClick={close}
+                className="type-display block py-3 text-3xl font-bold aria-[current=page]:text-red-invert"
+              >
+                {item.label}
+              </NavLink>
+              {item.children && item.children.length > 0 && (
+                <ul className="pb-4">
+                  {item.children.map((child) => (
+                    <li key={child.id}>
+                      <NavLink
+                        href={child.href}
+                        openInNewTab={child.openInNewTab}
+                        current={pathname === child.href}
+                        onClick={close}
+                        className="block py-2.5 text-lg text-ink-invert-soft aria-[current=page]:text-red-invert"
                       >
-                        <span>{item.label}</span>
-                        <ChevronDown
-                          className={cn(
-                            "h-4 w-4 transition-transform",
-                            isExpanded && "rotate-180"
-                          )}
-                          aria-hidden="true"
-                        />
-                      </button>
-
-                      {isExpanded && (
-                        <ul className="mb-2 space-y-1 border-l-2 border-[var(--color-border)] pl-4">
-                          {item.href && item.href !== "#" && (
-                            <li>
-                              <Link
-                                href={item.href}
-                                target={item.openInNewTab ? "_blank" : undefined}
-                                rel={
-                                  item.openInNewTab
-                                    ? "noopener noreferrer"
-                                    : undefined
-                                }
-                                onClick={() => setOpen(false)}
-                                className="block py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)] hover:text-[var(--color-heritage-red)]"
-                              >
-                                {item.label} Overview
-                              </Link>
-                            </li>
-                          )}
-                          {item.children?.map((child) => (
-                            <li key={child.id}>
-                              <Link
-                                href={child.href}
-                                target={
-                                  child.openInNewTab ? "_blank" : undefined
-                                }
-                                rel={
-                                  child.openInNewTab
-                                    ? "noopener noreferrer"
-                                    : undefined
-                                }
-                                onClick={() => setOpen(false)}
-                                className="block py-2 text-sm text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                              >
-                                {child.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                        {child.label}
+                      </NavLink>
                     </li>
-                  );
-                }
-
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      target={item.openInNewTab ? "_blank" : undefined}
-                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                      onClick={() => setOpen(false)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={cn(
-                        "block py-3.5 text-base font-medium transition-colors",
-                        isActive
-                          ? "text-[var(--color-heritage-red)]"
-                          : "text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </div>
-      )}
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

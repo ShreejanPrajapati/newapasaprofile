@@ -1,92 +1,89 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { ArticleListItem } from "@/types/article";
-import { getImageUrl } from "@/sanity/image";
-import { formatDate } from "@/lib/utils";
 import { formatReadingTime } from "@/lib/readingTime";
+import { cn, formatDate, formatTitle, textLang } from "@/lib/utils";
+import { CmsImage } from "../shared/CmsImage";
 
 interface ArticleCardProps {
   article: ArticleListItem;
-  featured?: boolean;
+  size?: "default" | "lead";
+  headingLevel?: "h2" | "h3";
+  priority?: boolean;
 }
 
-export function ArticleCard({ article, featured = false }: ArticleCardProps) {
-  const imageUrl = getImageUrl(article.coverImage, {
-    width: featured ? 1200 : 800,
-    height: featured ? 720 : 520,
-  });
-  const readingTime = Math.max(1, article.estimatedReadingTime || 3);
+export function ArticleCard({
+  article,
+  size = "default",
+  headingLevel: Heading = "h2",
+  priority = false,
+}: ArticleCardProps) {
+  const isLead = size === "lead";
 
   return (
     <article
-      className={`group flex flex-col border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)] ${
-        featured ? "lg:grid lg:grid-cols-12" : ""
-      }`}
+      className={cn(
+        "group relative",
+        isLead && "grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-center"
+      )}
     >
-      <Link
-        href={`/articles/${article.slug}`}
-        className={`relative block overflow-hidden bg-[var(--color-ivory-muted)] ${
-          featured
-            ? "aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]"
-            : "aspect-[16/10] w-full"
-        }`}
-      >
-        <Image
-          src={imageUrl}
-          alt={article.coverImage?.alt || article.title}
-          fill
+      {article.coverImage?.asset && (
+        <CmsImage
+          image={article.coverImage}
+          fallbackAlt=""
+          width={isLead ? 1600 : 900}
+          ratio={isLead ? 4 / 3 : 3 / 2}
           sizes={
-            featured
-              ? "(max-width: 1024px) 100vw, 58vw"
-              : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            isLead
+              ? "(min-width: 88rem) 740px, (min-width: 64rem) 56vw, 100vw"
+              : "(min-width: 88rem) 420px, (min-width: 64rem) 31vw, (min-width: 40rem) 48vw, 100vw"
           }
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+          priority={priority}
+          className={cn("h-auto w-full", isLead && "lg:col-span-7")}
         />
-      </Link>
-
-      <div
-        className={`flex flex-1 flex-col justify-between p-6 ${
-          featured ? "lg:col-span-5 lg:p-8" : ""
-        }`}
-      >
-        <div>
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-[0.12em]">
-            {article.category && (
-              <Link
-                href={`/articles/category/${article.category.slug}`}
-                className="font-semibold text-[var(--color-heritage-red)] hover:underline"
-              >
-                {article.category.name}
-              </Link>
-            )}
-            <span className="text-[var(--color-charcoal-muted)]">
-              {formatReadingTime(readingTime)}
-            </span>
-          </div>
-
-          <h3
-            className={`font-editorial font-semibold leading-snug text-[var(--color-charcoal)] group-hover:text-[var(--color-heritage-red)] ${
-              featured ? "text-2xl sm:text-3xl" : "text-xl"
-            }`}
+      )}
+      <div className={isLead ? "lg:col-span-5" : "mt-4"}>
+        <p className="text-[0.9375rem] text-ink-soft">
+          {[
+            article.category?.name,
+            formatReadingTime(Math.max(1, article.estimatedReadingTime || 1)),
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
+        <Heading
+          lang={textLang(article.title)}
+          className={cn(
+            "mt-1.5",
+            isLead ? "text-title" : "text-2xl leading-tight"
+          )}
+        >
+          <Link
+            href={`/articles/${article.slug}`}
+            className="card-link underline-offset-4 group-hover:underline"
           >
-            <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-          </h3>
-
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
+            {formatTitle(article.title)}
+          </Link>
+        </Heading>
+        {article.excerpt && (
+          <p
+            className={cn(
+              "mt-3 font-serif text-ink-soft",
+              isLead ? "text-lede" : "line-clamp-3 text-lg leading-normal"
+            )}
+          >
             {article.excerpt}
           </p>
-        </div>
-
-        <div className="mt-6 flex items-center justify-between border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-charcoal-muted)]">
-          <span>
-            {article.author?.name ? `By ${article.author.name}` : "Newa Pasa Editorial"}
-          </span>
-          {article.publishedAt && (
-            <time dateTime={article.publishedAt}>
-              {formatDate(article.publishedAt)}
-            </time>
-          )}
-        </div>
+        )}
+        {(article.author?.name || article.publishedAt) && (
+          <p className="mt-4 text-[0.9375rem]">
+            {[
+              article.author?.name && `By ${article.author.name}`,
+              formatDate(article.publishedAt),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </p>
+        )}
       </div>
     </article>
   );

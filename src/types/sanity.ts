@@ -64,6 +64,7 @@ export interface Category {
   description?: string;
   image?: SanityImage;
   isIndexable?: boolean;
+  articleCount?: number;
   seo?: SeoFields;
 }
 

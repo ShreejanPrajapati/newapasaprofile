@@ -1,44 +1,85 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Play } from "lucide-react";
 import { extractYouTubeId } from "@/lib/utils";
+import { ProjectThumbnail } from "./ProjectThumbnail";
 
 interface VideoEmbedProps {
   url: string;
   title?: string;
   caption?: string;
+  /** Stills for the poster, best first. Defaults to YouTube's own. */
+  posters?: string[];
+  priority?: boolean;
 }
 
-export function VideoEmbed({ url, title = "Documentary film", caption }: VideoEmbedProps) {
+/** Shows a still and loads the YouTube player only when someone presses play. */
+export function VideoEmbed({
+  url,
+  title = "Documentary film",
+  caption,
+  posters,
+  priority = false,
+}: VideoEmbedProps) {
+  const [playing, setPlaying] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const videoId = extractYouTubeId(url);
+
+  useEffect(() => {
+    if (playing) iframeRef.current?.focus();
+  }, [playing]);
 
   if (!videoId) {
     return (
-      <div className="border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-6 text-sm text-[var(--color-charcoal-muted)]">
-        Video reference:{" "}
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[var(--color-heritage-red)] underline underline-offset-4"
-        >
-          {url}
+      <p>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="link">
+          Watch the video
         </a>
-      </div>
+      </p>
     );
   }
 
   return (
-    <figure className="my-8">
-      <div className="aspect-video w-full overflow-hidden border border-[var(--color-border)] bg-black">
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-          title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          loading="lazy"
-          className="h-full w-full"
-        />
+    <figure>
+      <div className="on-dark relative aspect-video bg-haku">
+        {playing ? (
+          <iframe
+            ref={iframeRef}
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            className="absolute inset-0 size-full"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            aria-label={`Play video: ${title}`}
+            className="group absolute inset-0 size-full"
+          >
+            <ProjectThumbnail
+              sources={
+                posters ?? [
+                  `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+                  `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+                ]
+              }
+              alt=""
+              sizes="(min-width: 72rem) 1056px, 100vw"
+              priority={priority}
+            />
+            <span className="absolute bottom-0 left-0 flex min-h-14 items-center gap-2.5 bg-red px-5 text-lg font-semibold text-white transition-colors group-hover:bg-red-dark sm:min-h-16 sm:px-7">
+              <Play className="size-5 fill-current" aria-hidden="true" />
+              Play
+            </span>
+          </button>
+        )}
       </div>
       {caption && (
-        <figcaption className="mt-2.5 text-xs text-[var(--color-charcoal-muted)]">
+        <figcaption className="mt-3 font-sans text-sm text-ink-soft">
           {caption}
         </figcaption>
       )}

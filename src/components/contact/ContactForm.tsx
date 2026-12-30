@@ -1,284 +1,263 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { ContactInput } from "@/lib/contact";
+import { BUTTON_BASE } from "../shared/ButtonLink";
 
-type InquiryType = "general" | "collaboration";
+type InquiryType = ContactInput["inquiryType"];
+type FieldName = "name" | "email" | "organization" | "subject" | "message";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_ORDER: FieldName[] = [
+  "name",
+  "email",
+  "organization",
+  "subject",
+  "message",
+];
 
 interface ContactFormProps {
   defaultType?: InquiryType;
+  /** Shown when sending fails. */
+  email: string;
+  /** Outcome of a submission made without JavaScript. */
+  initialResult?: "sent" | "failed";
 }
 
-export function ContactForm({ defaultType = "general" }: ContactFormProps) {
+export function ContactForm({
+  defaultType = "general",
+  email,
+  initialResult,
+}: ContactFormProps) {
   const [inquiryType, setInquiryType] = useState<InquiryType>(defaultType);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [organization, setOrganization] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [honeypot, setHoneypot] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState(
+    initialResult === "failed"
+      ? `Your message was not sent. Check each field and try again, or email ${email}.`
+      : ""
+  );
   const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [sent, setSent] = useState(initialResult === "sent");
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus(null);
+  useEffect(() => {
+    if (sent) successRef.current?.focus();
+  }, [sent]);
 
-    if (name.trim().length < 2) {
-      setStatus({ type: "error", text: "Please enter your full name." });
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatus({ type: "error", text: "Please enter a valid email address." });
-      return;
-    }
-    if (message.trim().length < 15) {
-      setStatus({
-        type: "error",
-        text: "Please provide a message of at least 15 characters.",
-      });
-      return;
-    }
-
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget));
     setSubmitting(true);
+    setFormError("");
+
     try {
+      // Loaded on submit so the validator does not weigh on the first load.
+      const { contactSchema } = await import("@/lib/contact");
+      const parsed = contactSchema.safeParse(values);
+      if (!parsed.success) {
+        const next: FieldErrors = {};
+        for (const issue of parsed.error.issues) {
+          const field = issue.path[0] as FieldName;
+          next[field] ??= issue.message;
+        }
+        setErrors(next);
+        const first = FIELD_ORDER.find((field) => next[field]);
+        if (first) {
+          formRef.current
+            ?.querySelector<HTMLElement>(`[name="${first}"]`)
+            ?.focus();
+        }
+        return;
+      }
+      setErrors({});
+
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          inquiryType,
-          name: name.trim(),
-          email: email.trim(),
-          organization: organization.trim(),
-          subject: subject.trim(),
-          message: message.trim(),
-          website: honeypot,
-        }),
+        body: JSON.stringify(parsed.data),
       });
-
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         success?: boolean;
-        message?: string;
         error?: string;
       };
-
-      if (!response.ok || !data.success) {
-        setStatus({
-          type: "error",
-          text:
-            data.error || "Unable to send your inquiry. Please try again later.",
-        });
+      if (response.ok && data.success) {
+        setSent(true);
       } else {
-        setStatus({
-          type: "success",
-          text:
-            data.message ||
-            "Thank you for reaching out. Our editorial team will respond soon.",
-        });
-        setName("");
-        setEmail("");
-        setOrganization("");
-        setSubject("");
-        setMessage("");
+        setFormError(
+          data.error ||
+            `We could not send your message. Please email ${email} instead.`
+        );
       }
     } catch {
-      setStatus({
-        type: "error",
-        text: "Network error while submitting your inquiry. Please try again.",
-      });
+      setFormError(
+        "Your message was not sent because the connection failed. Check your internet and try again."
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
-  return (
-    <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
-      <div
-        className="mb-6 flex border-b border-[var(--color-border)]"
-        role="tablist"
-        aria-label="Inquiry type"
-      >
+  if (sent) {
+    return (
+      <div className="border-t-4 border-red pt-6">
+        <h2
+          ref={successRef}
+          tabIndex={-1}
+          className="text-heading outline-none"
+        >
+          Message sent
+        </h2>
+        <p className="mt-3 max-w-[52ch] text-lede text-ink-soft">
+          Thank you for writing to Newa Pasa. We have received your message and
+          will reply by email.
+        </p>
         <button
           type="button"
-          role="tab"
-          aria-selected={inquiryType === "general"}
-          onClick={() => setInquiryType("general")}
-          className={cn(
-            "border-b-2 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
-            inquiryType === "general"
-              ? "border-[var(--color-heritage-red)] text-[var(--color-heritage-red)]"
-              : "border-transparent text-[var(--color-charcoal-muted)] hover:text-[var(--color-charcoal)]"
-          )}
+          onClick={() => setSent(false)}
+          className="link mt-6"
         >
-          General Inquiry
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={inquiryType === "collaboration"}
-          onClick={() => setInquiryType("collaboration")}
-          className={cn(
-            "border-b-2 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
-            inquiryType === "collaboration"
-              ? "border-[var(--color-heritage-red)] text-[var(--color-heritage-red)]"
-              : "border-transparent text-[var(--color-charcoal-muted)] hover:text-[var(--color-charcoal)]"
-          )}
-        >
-          Collaboration Inquiry
+          Send another message
         </button>
       </div>
+    );
+  }
 
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        {/* Honeypot anti-spam field */}
-        <div className="hidden" aria-hidden="true">
-          <label htmlFor="contact-website">Website</label>
-          <input
-            id="contact-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
+  const field = (name: FieldName, hint?: string) => ({
+    id: `contact-${name}`,
+    name,
+    className: "field mt-1.5",
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby":
+      [errors[name] && `contact-${name}-error`, hint && `contact-${name}-hint`]
+        .filter(Boolean)
+        .join(" ") || undefined,
+  });
+
+  const error = (name: FieldName) =>
+    errors[name] && (
+      <p id={`contact-${name}-error`} className="mt-1.5 font-semibold text-red">
+        {errors[name]}
+      </p>
+    );
+
+  return (
+    <form
+      ref={formRef}
+      action="/api/contact"
+      method="post"
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-6"
+    >
+      <fieldset>
+        <legend className="font-semibold">What is this about?</legend>
+        <div className="mt-1 flex flex-wrap gap-x-8">
+          {(
+            [
+              ["general", "A general question"],
+              ["collaboration", "A collaboration"],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value} className="flex min-h-11 items-center gap-2.5">
+              <input
+                type="radio"
+                name="inquiryType"
+                value={value}
+                checked={inquiryType === value}
+                onChange={() => setInquiryType(value)}
+                className="size-5 accent-red"
+              />
+              {label}
+            </label>
+          ))}
         </div>
+      </fieldset>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="contact-name"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)]"
-            >
-              Full Name <span className="text-[var(--color-heritage-red)]">*</span>
-            </label>
-            <input
-              id="contact-name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="w-full border border-[var(--color-border)] bg-[var(--color-ivory)] px-3.5 py-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-heritage-red)] focus:outline-none"
-            />
-          </div>
+      {/* Honeypot: people never see it, form-filling bots do. */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
 
-          <div>
-            <label
-              htmlFor="contact-email"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)]"
-            >
-              Email Address <span className="text-[var(--color-heritage-red)]">*</span>
-            </label>
-            <input
-              id="contact-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full border border-[var(--color-border)] bg-[var(--color-ivory)] px-3.5 py-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-heritage-red)] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {inquiryType === "collaboration" && (
-          <div>
-            <label
-              htmlFor="contact-org"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)]"
-            >
-              Organization / Community / Brand
-            </label>
-            <input
-              id="contact-org"
-              type="text"
-              value={organization}
-              onChange={(e) => setOrganization(e.target.value)}
-              placeholder="Organization or collective name"
-              className="w-full border border-[var(--color-border)] bg-[var(--color-ivory)] px-3.5 py-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-heritage-red)] focus:outline-none"
-            />
-          </div>
-        )}
-
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="contact-subject"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)]"
-          >
-            Subject
+          <label htmlFor="contact-name" className="font-semibold">
+            Your name
+          </label>
+          <input {...field("name")} type="text" required autoComplete="name" />
+          {error("name")}
+        </div>
+        <div>
+          <label htmlFor="contact-email" className="font-semibold">
+            Email
           </label>
           <input
-            id="contact-subject"
-            type="text"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            placeholder={
-              inquiryType === "collaboration"
-                ? "Documentary, heritage walk, or research proposal"
-                : "How can we help?"
-            }
-            className="w-full border border-[var(--color-border)] bg-[var(--color-ivory)] px-3.5 py-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-heritage-red)] focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="contact-message"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)]"
-          >
-            Message <span className="text-[var(--color-heritage-red)]">*</span>
-          </label>
-          <textarea
-            id="contact-message"
+            {...field("email")}
+            type="email"
             required
-            rows={5}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={
-              inquiryType === "collaboration"
-                ? "Share details about your cultural project, timeline, and goals..."
-                : "Write your message to the Newa Pasa editorial team..."
-            }
-            className="w-full border border-[var(--color-border)] bg-[var(--color-ivory)] px-3.5 py-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-heritage-red)] focus:outline-none"
+            autoComplete="email"
           />
+          {error("email")}
         </div>
+      </div>
 
-        {status && (
-          <div
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "flex items-start gap-2.5 border p-4 text-sm",
-              status.type === "success"
-                ? "border-green-300 bg-green-50 text-green-900"
-                : "border-red-300 bg-red-50 text-red-900"
-            )}
-          >
-            {status.type === "success" ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            )}
-            <span>{status.text}</span>
-          </div>
+      {inquiryType === "collaboration" && (
+        <div>
+          <label htmlFor="contact-organization" className="font-semibold">
+            Organization{" "}
+            <span className="font-normal text-ink-soft">(optional)</span>
+          </label>
+          <input
+            {...field("organization")}
+            type="text"
+            autoComplete="organization"
+          />
+          {error("organization")}
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="contact-subject" className="font-semibold">
+          Subject <span className="font-normal text-ink-soft">(optional)</span>
+        </label>
+        <input {...field("subject")} type="text" />
+        {error("subject")}
+      </div>
+
+      <div>
+        <label htmlFor="contact-message" className="font-semibold">
+          Message
+        </label>
+        <p id="contact-message-hint" className="text-ink-soft">
+          {inquiryType === "collaboration"
+            ? "Tell us about the project, its timeline, and what you hope to make."
+            : "At least 15 characters."}
+        </p>
+        <textarea {...field("message", "hint")} rows={7} required />
+        {error("message")}
+      </div>
+
+      <div role="alert">
+        {formError && (
+          <p className="border-l-4 border-red bg-tint px-4 py-3">{formError}</p>
         )}
+      </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="bg-[var(--color-heritage-red)] px-7 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[var(--color-heritage-red-hover)] disabled:opacity-60"
-        >
-          {submitting
-            ? "Sending..."
-            : inquiryType === "collaboration"
-              ? "Submit Collaboration Inquiry"
-              : "Send Message"}
-        </button>
-      </form>
-    </div>
+      <button
+        type="submit"
+        aria-disabled={submitting}
+        className={`${BUTTON_BASE} bg-red text-white hover:bg-red-dark aria-disabled:opacity-60`}
+      >
+        {submitting ? "Sending…" : "Send message"}
+      </button>
+    </form>
   );
 }

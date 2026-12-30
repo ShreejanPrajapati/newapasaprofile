@@ -1,5 +1,12 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+
+function matchesSecret(candidate: string | null, secret: string): boolean {
+  if (!candidate) return false;
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(candidate), digest(secret));
+}
 
 export async function POST(request: Request) {
   try {
@@ -8,7 +15,10 @@ export async function POST(request: Request) {
     const url = new URL(request.url);
     const querySecret = url.searchParams.get("secret");
 
-    if (!secret || (headerSecret !== secret && querySecret !== secret)) {
+    if (
+      !secret ||
+      !(matchesSecret(headerSecret, secret) || matchesSecret(querySecret, secret))
+    ) {
       return NextResponse.json(
         { revalidated: false, error: "Unauthorized" },
         { status: 401 }

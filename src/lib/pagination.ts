@@ -27,6 +27,27 @@ export function buildPaginationMeta(
   };
 }
 
+/** Reads a `?page=` value; anything that is not a positive integer is page 1. */
+export function parsePageParam(value?: string | string[]): number {
+  const page = Number(value);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+}
+
+export function buildPageHref(
+  basePath: string,
+  page: number,
+  queryParams: Record<string, string | undefined> = {}
+): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams)) {
+    const trimmed = value?.trim();
+    if (trimmed) params.set(key, trimmed);
+  }
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `${basePath}?${query}` : basePath;
+}
+
 export function getPageNumbers(
   currentPage: number,
   totalPages: number

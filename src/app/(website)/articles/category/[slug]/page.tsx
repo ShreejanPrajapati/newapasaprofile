@@ -1,47 +1,52 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getArticles, getCategories, getTags } from "@/sanity/queries";
 import { ARTICLE_CATEGORIES, ARTICLES_PER_PAGE } from "@/lib/constants";
-import { buildPaginationMeta } from "@/lib/pagination";
 import { buildMetadata } from "@/lib/metadata";
+import {
+  buildPageHref,
+  buildPaginationMeta,
+  parsePageParam,
+} from "@/lib/pagination";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
-import { Container } from "@/components/layout/Container";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
-import { Pagination } from "@/components/shared/Pagination";
-import { ArticleFilters } from "@/components/articles/ArticleFilters";
-import { ArticleGrid } from "@/components/articles/ArticleGrid";
+import { decodeSlug } from "@/lib/utils";
+import type { Category } from "@/types/sanity";
+import { ArticleIndex } from "@/components/articles/ArticleIndex";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
+}
+
+/** CMS categories, plus the built-in topics that have been linked before. */
+function findCategory(categories: Category[], slug: string) {
+  const fallback = ARTICLE_CATEGORIES.find((c) => c.slug === slug);
+  return (
+    categories.find((c) => c.slug === slug) ??
+    (fallback && ({ _id: slug, ...fallback } as Category))
+  );
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: CategoryPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const categories = await getCategories();
-  const matched =
-    categories.find((c) => c.slug === slug) ||
-    ARTICLE_CATEGORIES.find((c) => c.slug === slug);
-
-  if (!matched) {
-    return buildMetadata({
-      title: "Category Not Found",
-      pathname: `/articles/category/${slug}`,
-    });
-  }
+  const slug = decodeSlug((await params).slug);
+  const category = findCategory(await getCategories(), slug);
+  if (!category) return { title: "Page not found" };
 
   return buildMetadata({
-    title: `${matched.name} | Articles`,
+    title: `${category.name} | Articles`,
     description:
-      ("description" in matched && matched.description) ||
-      `Explore cultural research and documentation in ${matched.name}.`,
+      category.description ||
+      `Explore cultural research and documentation in ${category.name}.`,
     pathname: `/articles/category/${slug}`,
-    seo: "seo" in matched ? matched.seo : undefined,
-    isIndexable: "isIndexable" in matched ? matched.isIndexable : true,
-    fallbackImage: "image" in matched ? matched.image : undefined,
+    seo: category.seo,
+    isIndexable: category.articleCount ? category.isIndexable : false,
+    fallbackImage: category.image,
+    page: parsePageParam((await searchParams).page),
   });
 }
 
@@ -49,71 +54,46 @@ export default async function CategoryPage({
   params,
   searchParams,
 }: CategoryPageProps) {
-  const { slug } = await params;
-  const resolvedSearchParams = await searchParams;
-  const currentPage = Math.max(1, Number(resolvedSearchParams.page) || 1);
-  const offset = (currentPage - 1) * ARTICLES_PER_PAGE;
+  const slug = decodeSlug((await params).slug);
+  const page = parsePageParam((await searchParams).page);
+  const basePath = `/articles/category/${slug}`;
 
   const [{ articles, total }, categories, tags] = await Promise.all([
-    getArticles({ categorySlug: slug, limit: ARTICLES_PER_PAGE, offset }),
+    getArticles({
+      categorySlug: slug,
+      limit: ARTICLES_PER_PAGE,
+      offset: (page - 1) * ARTICLES_PER_PAGE,
+    }),
     getCategories(),
     getTags(),
   ]);
 
-  const pagination = buildPaginationMeta(total, currentPage, ARTICLES_PER_PAGE);
+  const category = findCategory(categories, slug);
+  if (!category) notFound();
 
-  const category =
-    categories.find((c) => c.slug === slug) ||
-    ARTICLE_CATEGORIES.find((c) => c.slug === slug);
-
-  if (!category) {
-    notFound();
+  const pagination = buildPaginationMeta(total, page, ARTICLES_PER_PAGE);
+  if (page > pagination.totalPages) {
+    redirect(buildPageHref(basePath, pagination.totalPages));
   }
 
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "Articles", href: "/articles" },
-    { name: category.name, href: `/articles/category/${slug}` },
-  ];
-
   return (
-    <Container className="py-12 sm:py-16">
-      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
-      <Breadcrumbs items={breadcrumbs} />
-
-      <header className="mb-10 max-w-2xl space-y-3 border-b border-[var(--color-border)] pb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-          Editorial Category
-        </p>
-        <h1 className="font-editorial text-4xl font-semibold tracking-tight text-[var(--color-charcoal)] sm:text-5xl">
-          {category.name}
-        </h1>
-        {"description" in category && category.description && (
-          <p className="text-base leading-relaxed text-[var(--color-charcoal-muted)]">
-            {category.description}
-          </p>
-        )}
-      </header>
-
-      <div className="mb-10">
-        <ArticleFilters
-          categories={categories}
-          tags={tags}
-          activeCategorySlug={slug}
-        />
-      </div>
-
-      <ArticleGrid
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", href: "/" },
+          { name: "Articles", href: "/articles" },
+          { name: category.name, href: basePath },
+        ])}
+      />
+      <PageHeader title={category.name} intro={category.description} />
+      <ArticleIndex
         articles={articles}
-        emptyTitle={`No articles in ${category.name} yet`}
-        emptyDescription="Publish articles assigned to this category in Sanity Studio to see them here."
-      />
-
-      <Pagination
         pagination={pagination}
-        basePath={`/articles/category/${slug}`}
-        itemLabel="articles"
+        basePath={basePath}
+        categories={categories}
+        tags={tags}
+        categorySlug={slug}
       />
-    </Container>
+    </>
   );
 }

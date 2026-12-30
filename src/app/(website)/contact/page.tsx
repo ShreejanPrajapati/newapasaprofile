@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Mail, MapPin } from "lucide-react";
 import { getSiteSettings } from "@/sanity/queries";
+import { DEFAULT_CONTACT_EMAIL } from "@/lib/contact";
+import { SITE_NAME } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
-import { Container } from "@/components/layout/Container";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
-import { SocialLinks } from "@/components/shared/SocialLinks";
+import { getParam } from "@/lib/utils";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { Container } from "@/components/layout/Container";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { SocialLinks } from "@/components/shared/SocialLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,98 +25,75 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 interface ContactPageProps {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const [settings, resolvedParams] = await Promise.all([
+  const [settings, params] = await Promise.all([
     getSiteSettings(),
     searchParams,
   ]);
-
-  const defaultType =
-    resolvedParams.type === "collaboration" ? "collaboration" : "general";
-
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "Contact", href: "/contact" },
-  ];
+  const email = settings?.contactEmail || DEFAULT_CONTACT_EMAIL;
+  // Set by the API route when the form was posted without JavaScript.
+  const result = getParam(params.result);
 
   return (
-    <Container className="py-12 sm:py-16">
-      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
-      <Breadcrumbs items={breadcrumbs} />
-
-      <header className="mb-12 max-w-3xl space-y-3 border-b border-[var(--color-border)] pb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-          Get In Touch
-        </p>
-        <h1 className="font-editorial text-4xl font-semibold tracking-tight text-[var(--color-charcoal)] sm:text-5xl">
-          Contact Us
-        </h1>
-        <p className="text-base leading-relaxed text-[var(--color-charcoal-muted)] sm:text-lg">
-          Reach our editorial desk for story leads, archival contributions,
-          heritage walk inquiries, or cultural collaborations.
-        </p>
-      </header>
-
-      <div className="grid gap-10 lg:grid-cols-12">
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", href: "/" },
+          { name: "Contact", href: "/contact" },
+        ])}
+      />
+      <PageHeader
+        title="Contact us"
+        intro="Write to us with story leads, archival contributions, heritage walk inquiries, or ideas for a cultural collaboration."
+      />
+      <Container className="grid gap-x-12 gap-y-16 py-16 sm:py-24 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ContactForm defaultType={defaultType} />
+          <ContactForm
+            defaultType={
+              getParam(params.type) === "collaboration"
+                ? "collaboration"
+                : "general"
+            }
+            email={email}
+            initialResult={
+              result === "sent" || result === "failed" ? result : undefined
+            }
+          />
         </div>
-
-        <aside className="space-y-6 lg:col-span-5">
-          <div className="border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-6 sm:p-8 space-y-5">
-            <h2 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)]">
-              Direct Channels
-            </h2>
-
-            {settings?.contactEmail && (
-              <div className="flex items-start gap-3 text-sm">
-                <Mail
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-heritage-red)]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-                    Email
-                  </p>
-                  <a
-                    href={`mailto:${settings.contactEmail}`}
-                    className="mt-0.5 block font-medium text-[var(--color-charcoal)] hover:text-[var(--color-heritage-red)]"
-                  >
-                    {settings.contactEmail}
-                  </a>
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-start gap-3 text-sm">
-              <MapPin
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-heritage-red)]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-                  Location
-                </p>
-                <p className="mt-0.5 text-[var(--color-charcoal)]">
-                  {settings?.location || "Kathmandu Valley, Nepal"}
-                </p>
-              </div>
+        <aside className="lg:col-span-4 lg:col-start-9">
+          <h2 className="text-heading">Reach us directly</h2>
+          <dl className="mt-6 space-y-6">
+            <div>
+              <dt className="text-ink-soft">Email</dt>
+              <dd>
+                <a href={`mailto:${email}`} className="link break-all text-lg">
+                  {email}
+                </a>
+              </dd>
             </div>
-
+            <div>
+              <dt className="text-ink-soft">Location</dt>
+              <dd className="text-lg font-semibold">
+                {settings?.location || "Kathmandu Valley, Nepal"}
+              </dd>
+            </div>
             {settings?.socialLinks && (
-              <div className="border-t border-[var(--color-border)] pt-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-                  Social Platforms
-                </p>
-                <SocialLinks links={settings.socialLinks} showLabels />
+              <div>
+                <dt className="text-ink-soft">Follow our work</dt>
+                <dd>
+                  <SocialLinks
+                    links={settings.socialLinks}
+                    owner={settings.siteName || SITE_NAME}
+                  />
+                </dd>
               </div>
             )}
-          </div>
+          </dl>
         </aside>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }

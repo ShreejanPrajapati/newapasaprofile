@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { getAboutPage } from "@/sanity/queries";
+import { getAboutPage, getPaginatedTeamMembers } from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
-import { Container } from "@/components/layout/Container";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
-import { ArticleBody } from "@/components/articles/ArticleBody";
-import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
+import { Container } from "@/components/layout/Container";
+import { ArticleBody } from "@/components/articles/ArticleBody";
+import { CallToAction } from "@/components/shared/CallToAction";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { SectionHeading } from "@/components/shared/SectionHeading";
+import { TeamGrid } from "@/components/team/TeamGrid";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAboutPage();
@@ -20,129 +23,126 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+function TitledList({
+  title,
+  items,
+}: {
+  title: string;
+  items?: { title: string; description: string }[];
+}) {
+  if (!items?.length) return null;
+  return (
+    <section className="mt-20 grid gap-x-12 gap-y-6 border-t border-ink pt-8 lg:grid-cols-12">
+      <h2 className="text-heading lg:col-span-4">{title}</h2>
+      <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+        {items.map((item) => (
+          <div key={item.title}>
+            <dt className="text-xl font-semibold">{item.title}</dt>
+            <dd className="mt-1.5 text-ink-soft">{item.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default async function AboutPage() {
-  const about = await getAboutPage();
-
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
-  ];
-
+  const [about, { items: team }] = await Promise.all([
+    getAboutPage(),
+    getPaginatedTeamMembers({ pageSize: 4 }),
+  ]);
   const customJsonLd = parseStructuredData(about?.seo?.structuredData);
 
   return (
-    <Container className="py-12 sm:py-16">
-      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", href: "/" },
+          { name: "About", href: "/about" },
+        ])}
+      />
       {customJsonLd && <JsonLd data={customJsonLd} />}
-      <Breadcrumbs items={breadcrumbs} />
 
-      <header className="max-w-3xl space-y-4 border-b border-[var(--color-border)] pb-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-          About The Initiative
-        </p>
-        <h1 className="font-editorial text-4xl font-semibold tracking-tight text-[var(--color-charcoal)] sm:text-5xl">
-          {about?.heroTitle || "About Newa Pasa"}
-        </h1>
-        <p className="font-editorial text-xl leading-relaxed text-[var(--color-charcoal-muted)]">
-          {about?.heroSubtitle ||
-            "An independent cultural media and documentation initiative dedicated to preserving and promoting Newa heritage."}
-        </p>
-      </header>
+      <PageHeader
+        title={about?.heroTitle || "About Newa Pasa"}
+        intro={
+          about?.heroSubtitle ||
+          "An independent cultural media and documentation initiative dedicated to preserving and promoting Newa heritage."
+        }
+      />
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-12">
-        <div className="space-y-12 lg:col-span-8">
-          <section className="space-y-4">
-            <h2 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)] sm:text-3xl">
-              {about?.storyHeading || "Our Story"}
-            </h2>
-            {about?.ourStory && about.ourStory.length > 0 ? (
+      <Container className="py-20 sm:py-28">
+        <section className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
+          <h2 className="text-heading lg:col-span-4">
+            {about?.storyHeading || "Our story"}
+          </h2>
+          <div className="max-w-[42.5rem] lg:col-span-8">
+            {about?.ourStory?.length ? (
               <ArticleBody body={about.ourStory} />
             ) : (
-              <p className="editorial-prose">
+              <p className="font-serif text-2xl leading-snug sm:text-3xl sm:leading-snug">
                 Newa Pasa was established to document the living heritage of the
-                Kathmandu Valley — its architecture, festivals, language,
-                culinary traditions, and community histories — with editorial
-                rigor and visual sensitivity. Edit this story in Sanity Studio
-                under Website Management &rarr; About Page.
+                Kathmandu Valley, its architecture, festivals, language,
+                culinary traditions, and community histories, with editorial
+                rigor and visual sensitivity.
               </p>
             )}
-          </section>
+          </div>
+        </section>
 
-          {about?.whatWeDo && about.whatWeDo.length > 0 && (
-            <section className="space-y-6 border-t border-[var(--color-border)] pt-10">
-              <h2 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)] sm:text-3xl">
-                What We Do
-              </h2>
-              <div className="grid gap-6 sm:grid-cols-2">
-                {about.whatWeDo.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
-                  >
-                    <h3 className="font-editorial text-xl font-semibold text-[var(--color-charcoal)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--color-charcoal-muted)]">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {about?.approach && about.approach.length > 0 && (
-            <section className="space-y-4 border-t border-[var(--color-border)] pt-10">
-              <h2 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)] sm:text-3xl">
-                Our Documentation Approach
-              </h2>
-              <ArticleBody body={about.approach} />
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-6 lg:col-span-4">
-          <div className="border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-6 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-              Mission
-            </p>
-            <p className="text-sm leading-relaxed text-[var(--color-charcoal)]">
+        <div className="mt-20 grid gap-x-12 gap-y-10 border-t border-ink pt-8 md:grid-cols-2">
+          <section>
+            <h2 className="text-heading">Mission</h2>
+            <p className="mt-3 max-w-[56ch] text-lede">
               {about?.mission ||
                 "To research, document, and archive Newa cultural practices, oral histories, and heritage spaces for present and future generations."}
             </p>
-          </div>
-
-          <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-              Vision
-            </p>
-            <p className="text-sm leading-relaxed text-[var(--color-charcoal)]">
+          </section>
+          <section>
+            <h2 className="text-heading">Vision</h2>
+            <p className="mt-3 max-w-[56ch] text-lede">
               {about?.vision ||
                 "A living, accessible digital archive where Newa heritage is understood, respected, and carried forward across generations."}
             </p>
-          </div>
+          </section>
+        </div>
 
-          {about?.values && about.values.length > 0 && (
-            <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-                Our Values
-              </p>
-              <ul className="space-y-4 divide-y divide-[var(--color-border)]">
-                {about.values.map((val, idx) => (
-                  <li key={idx} className={idx > 0 ? "pt-4" : ""}>
-                    <h3 className="font-editorial text-lg font-semibold text-[var(--color-charcoal)]">
-                      {val.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--color-charcoal-muted)]">
-                      {val.description}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+        <TitledList title="What we do" items={about?.whatWeDo} />
+
+        {about?.approach && about.approach.length > 0 && (
+          <section className="mt-20 grid gap-x-12 gap-y-6 border-t border-ink pt-8 lg:grid-cols-12">
+            <h2 className="text-heading lg:col-span-4">How we document</h2>
+            <div className="max-w-[42.5rem] lg:col-span-8">
+              <ArticleBody body={about.approach} />
             </div>
+          </section>
+        )}
+
+        <TitledList title="Our values" items={about?.values} />
+      </Container>
+
+      <section className="bg-tint py-20 sm:py-28">
+        <Container>
+          {team.length > 0 && (
+            <>
+              <SectionHeading
+                title="The team"
+                actionLabel="Meet everyone"
+                actionHref="/team"
+              />
+              <div className="mt-10">
+                <TeamGrid members={team} headingLevel="h3" compact />
+              </div>
+            </>
           )}
-        </aside>
-      </div>
-    </Container>
+          <CallToAction
+            title="Have a story, photograph, or tradition to share?"
+            description="Write to us about story leads, archival contributions, or cultural collaborations."
+            buttonLabel="Contact us"
+            buttonHref="/contact"
+          />
+        </Container>
+      </section>
+    </>
   );
 }

@@ -132,3 +132,15 @@ export function buildFooterNavigation(pages: CustomPage[]): FooterNavGroup[] {
     links,
   }));
 }
+
+export function isNavItemActive(
+  item: Pick<HeaderNavItem, "href" | "children">,
+  pathname: string
+): boolean {
+  if (item.href === "/") return pathname === "/";
+  return (
+    pathname === item.href ||
+    pathname.startsWith(`${item.href}/`) ||
+    Boolean(item.children?.some((child) => isNavItemActive(child, pathname)))
+  );
+}

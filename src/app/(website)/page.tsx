@@ -13,8 +13,6 @@ import { Introduction } from "@/components/home/Introduction";
 import { FeaturedWork } from "@/components/home/FeaturedWork";
 import { LatestArticles } from "@/components/home/LatestArticles";
 import { CollaborationSection } from "@/components/home/CollaborationSection";
-import { Container } from "@/components/layout/Container";
-import { SocialLinks } from "@/components/shared/SocialLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { parseStructuredData } from "@/lib/seo";
 
@@ -35,31 +33,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [homepage, articlesData, allProjects, collaborations, settings] =
-    await Promise.all([
-      getHomepage(),
-      getArticles({ limit: 3 }),
-      getProjects(),
-      getCollaborations(),
-      getSiteSettings(),
-    ]);
+  const [homepage, latest, projects, collaborations] = await Promise.all([
+    getHomepage(),
+    getArticles({ limit: 4 }),
+    getProjects(),
+    getCollaborations(),
+  ]);
 
-  const featuredProjects =
-    homepage?.featuredProjects && homepage.featuredProjects.length > 0
-      ? homepage.featuredProjects
-      : allProjects.filter((p) => p.featured).length > 0
-        ? allProjects.filter((p) => p.featured)
-        : allProjects.slice(0, 3);
+  // Editors' picks first, then the newest films until the section is full.
+  const picks = homepage?.featuredProjects?.length
+    ? homepage.featuredProjects
+    : projects.filter((project) => project.featured);
+  const featuredProjects = [
+    ...picks,
+    ...projects.filter((p) => !picks.some((pick) => pick._id === p._id)),
+  ].slice(0, 3);
 
-  const latestArticles =
-    homepage?.featuredArticles && homepage.featuredArticles.length > 0
-      ? homepage.featuredArticles
-      : articlesData.articles;
+  const articles = homepage?.featuredArticles?.length
+    ? homepage.featuredArticles
+    : latest.articles;
 
-  const featuredCollabs =
-    collaborations.filter((c) => c.featured).length > 0
-      ? collaborations.filter((c) => c.featured)
-      : collaborations;
+  const featuredCollabs = collaborations.filter((c) => c.featured);
 
   const customJsonLd = parseStructuredData(homepage?.seo?.structuredData);
 
@@ -69,29 +63,13 @@ export default async function HomePage() {
       <Hero data={homepage} />
       <Introduction data={homepage} />
       <FeaturedWork projects={featuredProjects} />
-      <LatestArticles articles={latestArticles} />
+      <LatestArticles articles={articles} />
       <CollaborationSection
         homepage={homepage}
-        collaborations={featuredCollabs}
+        collaborations={
+          featuredCollabs.length > 0 ? featuredCollabs : collaborations
+        }
       />
-
-      {settings?.socialLinks && (
-        <section className="border-t border-[var(--color-border)] bg-[var(--color-ivory-muted)] py-12">
-          <Container>
-            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-                  Follow The Archive
-                </p>
-                <p className="mt-1 font-editorial text-xl font-semibold text-[var(--color-charcoal)]">
-                  Connect with Newa Pasa across social platforms
-                </p>
-              </div>
-              <SocialLinks links={settings.socialLinks} showLabels />
-            </div>
-          </Container>
-        </section>
-      )}
     </>
   );
 }

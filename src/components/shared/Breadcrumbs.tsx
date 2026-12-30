@@ -1,43 +1,32 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import type { BreadcrumbItem } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
-interface BreadcrumbsProps {
+/** Trail to the parent pages. The current page is left to the h1 below it. */
+export function Breadcrumbs({
+  items,
+  invert = false,
+}: {
   items: BreadcrumbItem[];
-}
-
-export function Breadcrumbs({ items }: BreadcrumbsProps) {
+  invert?: boolean;
+}) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-wider text-[var(--color-charcoal-muted)]">
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
-          return (
-            <li key={item.href} className="inline-flex items-center gap-1.5">
-              {index > 0 && (
-                <ChevronRight
-                  className="h-3.5 w-3.5 text-[var(--color-border-strong)]"
-                  aria-hidden="true"
-                />
-              )}
-              {isLast ? (
-                <span
-                  aria-current="page"
-                  className="font-medium text-[var(--color-charcoal)]"
-                >
-                  {item.name}
-                </span>
-              ) : (
-                <Link
-                  href={item.href}
-                  className="transition-colors hover:text-[var(--color-heritage-red)]"
-                >
-                  {item.name}
-                </Link>
-              )}
-            </li>
-          );
-        })}
+    <nav aria-label="Breadcrumb">
+      <ol className={cn(
+          "flex flex-wrap items-center gap-x-2 text-[0.9375rem]",
+          invert ? "text-ink-invert-soft" : "text-ink-soft"
+        )}>
+        {items.slice(0, -1).map((item, index) => (
+          <li key={item.href} className="flex items-center gap-2">
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <Link
+              href={item.href}
+              className="inline-block py-1 underline-offset-4 hover:underline"
+            >
+              {item.name}
+            </Link>
+          </li>
+        ))}
       </ol>
     </nav>
   );

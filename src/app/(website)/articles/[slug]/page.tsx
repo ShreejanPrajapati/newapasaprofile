@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import { getArticleBySlug, getRelatedArticles } from "@/sanity/queries";
+import {
+  getArticleBySlug,
+  getPublishedSlugsForSitemap,
+  getRelatedArticles,
+} from "@/sanity/queries";
+import { SITE_URL } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
-import { calculateReadingTime } from "@/lib/readingTime";
+import { formatReadingTime } from "@/lib/readingTime";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
   parseStructuredData,
 } from "@/lib/seo";
-import { SITE_URL } from "@/lib/constants";
-import { Container } from "@/components/layout/Container";
-import { ArticleHeader } from "@/components/articles/ArticleHeader";
+import {
+  cn,
+  decodeSlug,
+  formatDate,
+  formatTitle,
+  textLang,
+} from "@/lib/utils";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import { ArticleTOC } from "@/components/articles/ArticleTOC";
 import { RelatedArticles } from "@/components/articles/RelatedArticles";
+import { Container } from "@/components/layout/Container";
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Caption, CmsImage } from "@/components/shared/CmsImage";
 import { ShareButtons } from "@/components/shared/ShareButtons";
 import { JsonLd } from "@/components/seo/JsonLd";
 
@@ -23,17 +34,16 @@ interface ArticleDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateStaticParams() {
+  const { articles } = await getPublishedSlugsForSitemap();
+  return articles.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({
   params,
 }: ArticleDetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await getArticleBySlug(slug);
-  if (!article) {
-    return buildMetadata({
-      title: "Article Not Found",
-      pathname: `/articles/${slug}`,
-    });
-  }
+  const article = await getArticleBySlug(decodeSlug((await params).slug));
+  if (!article) return { title: "Page not found" };
 
   return buildMetadata({
     title: article.title,
@@ -50,21 +60,11 @@ export async function generateMetadata({
 export default async function ArticleDetailPage({
   params,
 }: ArticleDetailPageProps) {
-  const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const article = await getArticleBySlug(decodeSlug((await params).slug));
+  if (!article) notFound();
 
-  if (!article) {
-    notFound();
-  }
-
-  const related = await getRelatedArticles(
-    article._id,
-    article.category?._id
-  );
-  const readingTimeMinutes = calculateReadingTime(article.body);
-  const shareUrl =
-    article.seo?.canonicalUrl || `${SITE_URL}/articles/${article.slug}`;
-
+  const related = await getRelatedArticles(article._id, article.category?._id);
+  const published = article.publishedAt || article._createdAt;
   const breadcrumbs = [
     { name: "Home", href: "/" },
     { name: "Articles", href: "/articles" },
@@ -78,121 +78,169 @@ export default async function ArticleDetailPage({
       : []),
     { name: article.title, href: `/articles/${article.slug}` },
   ];
-
   const customJsonLd = parseStructuredData(article.seo?.structuredData);
 
+  const hasCover = Boolean(article.coverImage?.asset);
+  // Portrait covers sit beside the title; landscape ones run underneath it.
+  const aspectRatio =
+    article.coverImage?.asset?.metadata?.dimensions?.aspectRatio ?? 1.5;
+  const isPortrait = hasCover && aspectRatio < 1;
+
   return (
-    <Container className="py-12 sm:py-16">
+    <>
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <JsonLd data={buildArticleJsonLd(article)} />
       {customJsonLd && <JsonLd data={customJsonLd} />}
 
-      <article className="mx-auto max-w-4xl">
-        <ArticleHeader
-          article={article}
-          readingTimeMinutes={readingTimeMinutes}
-        />
-
-        <div className="mt-10 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <ArticleBody body={article.body} />
-
-            {/* References Section */}
-            {article.references && article.references.length > 0 && (
-              <section
-                aria-label="References and Sources"
-                className="mt-14 border-t border-[var(--color-border)] pt-8"
+      <article>
+        <Container className="pb-16 pt-8 sm:pb-24">
+          <Breadcrumbs items={breadcrumbs} />
+          <header
+            className={cn(
+              "mt-6 grid gap-x-12 gap-y-10 sm:mt-10",
+              isPortrait && "md:grid-cols-12 md:items-center"
+            )}
+          >
+            <div className={isPortrait ? "md:col-span-7" : "max-w-[60rem]"}>
+              <h1
+                lang={textLang(article.title)}
+                className="type-display text-title"
               >
-                <h2 className="font-editorial text-2xl font-semibold text-[var(--color-charcoal)]">
-                  References &amp; Sources
-                </h2>
-                <ol className="mt-4 space-y-3 text-sm">
-                  {article.references.map((ref, idx) => (
-                    <li
-                      key={ref._key || idx}
-                      className="border-l-2 border-[var(--color-border-strong)] pl-4"
-                    >
-                      <p className="font-medium text-[var(--color-charcoal)]">
+                {formatTitle(article.title)}
+              </h1>
+              {article.excerpt && (
+                <p className="mt-5 max-w-[56ch] font-serif text-lede text-ink-soft">
+                  {article.excerpt}
+                </p>
+              )}
+              <p className="mt-6">
+                {article.author?.name && (
+                  <span className="font-semibold">
+                    By {article.author.name}
+                  </span>
+                )}
+                <span className="block text-ink-soft">
+                  <time dateTime={published}>{formatDate(published)}</time>
+                  {article.updatedAt && (
+                    <>
+                      , updated{" "}
+                      <time dateTime={article.updatedAt}>
+                        {formatDate(article.updatedAt)}
+                      </time>
+                    </>
+                  )}
+                  , {formatReadingTime(Math.max(1, article.estimatedReadingTime || 1))}
+                </span>
+              </p>
+            </div>
+            {hasCover && (
+              <figure
+                className={isPortrait ? "w-full md:col-span-5 md:ml-auto" : ""}
+                // A width, not a max-height, so the space is known up front.
+                style={
+                  isPortrait
+                    ? { maxWidth: `calc(80svh * ${aspectRatio})` }
+                    : undefined
+                }
+              >
+                <CmsImage
+                  image={article.coverImage}
+                  fallbackAlt={article.title}
+                  width={isPortrait ? 1000 : 1800}
+                  sizes={
+                    isPortrait
+                      ? "(min-width: 48rem) 460px, 92vw"
+                      : "(min-width: 88rem) 1312px, 92vw"
+                  }
+                  priority
+                  className="h-auto w-full"
+                />
+                <Caption image={article.coverImage} />
+              </figure>
+            )}
+          </header>
+
+          <div className="mt-14 grid gap-x-12 gap-y-10 border-t border-line pt-10 sm:mt-20 lg:grid-cols-12">
+            <aside className="lg:col-span-4">
+              <div className="lg:sticky lg:top-28 lg:max-w-xs">
+                <ArticleTOC body={article.body} />
+              </div>
+            </aside>
+            <div className="min-w-0 max-w-[42.5rem] lg:col-span-8">
+              <ArticleBody body={article.body} />
+
+              {article.references && article.references.length > 0 && (
+                <section
+                  aria-labelledby="references-heading"
+                  className="mt-16 border-t border-line pt-8"
+                >
+                  <h2 id="references-heading" className="text-2xl">
+                    References and sources
+                  </h2>
+                  <ol className="mt-4 list-decimal space-y-3 pl-5">
+                    {article.references.map((ref, index) => (
+                      <li key={ref._key || index} className="break-words">
                         {ref.url ? (
                           <a
                             href={ref.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[var(--color-heritage-red)] hover:underline"
+                            className="text-red underline underline-offset-4 hover:text-red-dark"
                           >
-                            <span>{ref.title}</span>
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            {ref.title}
                           </a>
                         ) : (
                           ref.title
                         )}
-                      </p>
-                      {ref.source && (
-                        <p className="text-xs text-[var(--color-charcoal-muted)]">
-                          Source: {ref.source}
-                        </p>
-                      )}
-                      {ref.notes && (
-                        <p className="mt-1 text-xs text-[var(--color-charcoal-muted)]">
-                          {ref.notes}
-                        </p>
-                      )}
-                    </li>
+                        {ref.source && (
+                          <span className="text-ink-soft">, {ref.source}</span>
+                        )}
+                        {ref.notes && (
+                          <p className="text-ink-soft">{ref.notes}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {article.tags && article.tags.length > 0 && (
+                <p className="mt-10 flex flex-wrap gap-x-5">
+                  <span className="py-1 text-ink-soft">Tagged</span>
+                  {article.tags.map((tag) => (
+                    <Link
+                      key={tag._id}
+                      href={`/articles?tag=${encodeURIComponent(tag.slug)}`}
+                      className="link"
+                    >
+                      {tag.name}
+                    </Link>
                   ))}
-                </ol>
-              </section>
-            )}
-
-            {/* Tags */}
-            {article.tags && article.tags.length > 0 && (
-              <div className="mt-10 flex flex-wrap items-center gap-2">
-                {article.tags.map((tag) => (
-                  <Link
-                    key={tag._id}
-                    href={`/articles?tag=${tag.slug}`}
-                    className="bg-[var(--color-ivory-muted)] px-3 py-1 text-xs text-[var(--color-charcoal-muted)] hover:text-[var(--color-heritage-red)]"
-                  >
-                    #{tag.name}
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            {/* Social Sharing & Back Link */}
-            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)] pt-8">
-              <ShareButtons url={shareUrl} title={article.title} />
-              <Link
-                href="/articles"
-                className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)] hover:underline"
-              >
-                &larr; Back to Articles
-              </Link>
-            </div>
-          </div>
-
-          <aside className="space-y-6 lg:col-span-4">
-            <div className="sticky top-28 space-y-6">
-              <ArticleTOC body={article.body} />
+                </p>
+              )}
 
               {article.author?.bio && (
-                <div className="border border-[var(--color-border)] bg-[var(--color-ivory-muted)] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-heritage-red)]">
-                    About The Author
-                  </p>
-                  <p className="mt-2 font-editorial text-lg font-semibold text-[var(--color-charcoal)]">
-                    {article.author.name}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-charcoal-muted)]">
-                    {article.author.bio}
-                  </p>
-                </div>
+                <section className="mt-12 border-t border-line pt-6">
+                  <h2 className="text-xl">About {article.author.name}</h2>
+                  <p className="mt-2 text-ink-soft">{article.author.bio}</p>
+                </section>
               )}
+
+              <div className="mt-12 border-t border-line pt-6">
+                <ShareButtons
+                  url={
+                    article.seo?.canonicalUrl ||
+                    `${SITE_URL}/articles/${article.slug}`
+                  }
+                  title={article.title}
+                />
+              </div>
             </div>
-          </aside>
-        </div>
+          </div>
+        </Container>
       </article>
 
       <RelatedArticles articles={related} />
-    </Container>
+    </>
   );
 }

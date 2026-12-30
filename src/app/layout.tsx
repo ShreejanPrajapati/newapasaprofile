@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
+  Anek_Latin,
   Newsreader,
-  Plus_Jakarta_Sans,
-  Noto_Serif_Devanagari,
   Noto_Sans_Devanagari,
 } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -15,30 +14,29 @@ import {
 } from "@/lib/constants";
 import "@/styles/globals.css";
 
+const anek = Anek_Latin({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-anek",
+  display: "swap",
+});
+
+// Downloads only on pages that contain Nepali or Nepal Bhasa text. Anek has a
+// matching Devanagari, but with the width axis it is 726 KB against 120 KB.
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-devanagari",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
+
 const newsreader = Newsreader({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-newsreader",
   display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const notoSerifDevanagari = Noto_Serif_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-serif-devanagari",
-  display: "swap",
-});
-
-const notoSansDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-sans-devanagari",
-  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -88,6 +86,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#141211",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -96,9 +98,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${plusJakarta.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable}`}
+      className={`${anek.variable} ${newsreader.variable} ${devanagari.variable}`}
     >
-      <body className="min-h-screen bg-[var(--color-ivory)] text-[var(--color-charcoal)] antialiased">
+      <body>
         {children}
         <SpeedInsights />
         <Analytics />

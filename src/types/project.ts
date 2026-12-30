@@ -22,6 +22,8 @@ export interface Project {
   gallery?: SanityImage[];
   youtubeUrl?: string;
   projectDate?: string;
+  /** Running time in seconds; known for the YouTube archive. */
+  durationSeconds?: number;
   collaborators?: string[];
   credits?: string;
   featured?: boolean;

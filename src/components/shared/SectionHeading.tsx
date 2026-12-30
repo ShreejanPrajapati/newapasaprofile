@@ -1,46 +1,39 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
-  eyebrow?: string;
   title: string;
   description?: string;
   actionLabel?: string;
   actionHref?: string;
+  invert?: boolean;
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   actionLabel,
   actionHref,
+  invert = false,
 }: SectionHeadingProps) {
   return (
-    <div className="flex flex-col gap-4 border-b border-[var(--color-border)] pb-6 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl space-y-2">
-        {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-heritage-red)]">
-            {eyebrow}
-          </p>
-        )}
-        <h2 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--color-charcoal)] sm:text-4xl">
-          {title}
-        </h2>
+    <div className="flex flex-col gap-x-12 gap-y-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 className="type-display text-title">{title}</h2>
         {description && (
-          <p className="text-base leading-relaxed text-[var(--color-charcoal-muted)]">
+          <p
+            className={cn(
+              "mt-3 max-w-[60ch]",
+              invert ? "text-ink-invert-soft" : "text-ink-soft"
+            )}
+          >
             {description}
           </p>
         )}
       </div>
-
       {actionLabel && actionHref && (
-        <Link
-          href={actionHref}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heritage-red)] transition-colors hover:text-[var(--color-heritage-red-hover)]"
-        >
-          <span>{actionLabel}</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <Link href={actionHref} className="link shrink-0 self-start sm:self-auto">
+          {actionLabel}
         </Link>
       )}
     </div>

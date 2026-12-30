@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  buildPageHref,
+  getPageNumbers,
+  type PaginationMeta,
+} from "@/lib/pagination";
 import { cn } from "@/lib/utils";
-import { getPageNumbers, type PaginationMeta } from "@/lib/pagination";
 
 interface PaginationProps {
   pagination: PaginationMeta;
@@ -10,25 +13,8 @@ interface PaginationProps {
   itemLabel?: string;
 }
 
-function buildPageHref(
-  basePath: string,
-  page: number,
-  queryParams?: Record<string, string | undefined>
-): string {
-  const params = new URLSearchParams();
-  if (queryParams) {
-    for (const [key, value] of Object.entries(queryParams)) {
-      if (value && value.trim()) {
-        params.set(key, value.trim());
-      }
-    }
-  }
-  if (page > 1) {
-    params.set("page", String(page));
-  }
-  const qs = params.toString();
-  return qs ? `${basePath}?${qs}` : basePath;
-}
+const CELL =
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold transition-colors";
 
 export function Pagination({
   pagination,
@@ -37,93 +23,57 @@ export function Pagination({
   itemLabel = "items",
 }: PaginationProps) {
   const { currentPage, totalPages, total, pageSize } = pagination;
+  if (totalPages <= 1) return null;
 
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  const pageNumbers = getPageNumbers(currentPage, totalPages);
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, total);
+  const first = (currentPage - 1) * pageSize + 1;
+  const last = Math.min(currentPage * pageSize, total);
+  const href = (page: number) => buildPageHref(basePath, page, queryParams);
 
   return (
     <nav
       aria-label="Pagination"
-      className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[var(--color-border)] pt-6 sm:mt-12 sm:flex-row sm:pt-8"
+      className="mt-16 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between"
     >
-      <p className="text-xs text-[var(--color-charcoal-muted)]">
-        Showing <span className="font-semibold text-[var(--color-charcoal)]">{startItem}</span>
-        –<span className="font-semibold text-[var(--color-charcoal)]">{endItem}</span> of{" "}
-        <span className="font-semibold text-[var(--color-charcoal)]">{total}</span> {itemLabel}
+      <p className="text-ink-soft">
+        {first}–{last} of {total} {itemLabel}
       </p>
-
-      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-        {currentPage > 1 ? (
-          <Link
-            href={buildPageHref(basePath, currentPage - 1, queryParams)}
-            className="inline-flex items-center gap-1 border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
-            aria-label="Previous page"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Previous</span>
-          </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="inline-flex cursor-not-allowed items-center gap-1 border border-[var(--color-border)] bg-[var(--color-ivory-muted)] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)] opacity-50"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Previous</span>
-          </span>
+      <ul className="-mx-2 flex flex-wrap items-center">
+        {currentPage > 1 && (
+          <li>
+            <Link href={href(currentPage - 1)} rel="prev" className={cn(CELL, "hover:text-red")}>
+              Previous
+            </Link>
+          </li>
         )}
-
-        <div className="flex items-center gap-1">
-          {pageNumbers.map((entry, idx) =>
-            entry === "ellipsis" ? (
-              <span
-                key={`ellipsis-${idx}`}
-                className="px-2 py-1 text-xs text-[var(--color-charcoal-muted)]"
-                aria-hidden="true"
-              >
-                &hellip;
-              </span>
-            ) : (
+        {getPageNumbers(currentPage, totalPages).map((entry, index) =>
+          entry === "ellipsis" ? (
+            <li key={`gap-${index}`} aria-hidden="true" className={CELL}>
+              …
+            </li>
+          ) : (
+            <li key={entry} className="max-sm:hidden">
               <Link
-                key={entry}
-                href={buildPageHref(basePath, entry, queryParams)}
+                href={href(entry)}
+                aria-label={`Page ${entry}`}
                 aria-current={entry === currentPage ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-w-[2.25rem] items-center justify-center border px-2.5 py-2 text-xs font-semibold transition-colors",
-                  entry === currentPage
-                    ? "border-[var(--color-heritage-red)] bg-[var(--color-heritage-red)] text-white"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-charcoal)] hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
+                  CELL,
+                  entry === currentPage ? "bg-ink text-white" : "hover:text-red"
                 )}
               >
                 {entry}
               </Link>
-            )
-          )}
-        </div>
-
-        {currentPage < totalPages ? (
-          <Link
-            href={buildPageHref(basePath, currentPage + 1, queryParams)}
-            className="inline-flex items-center gap-1 border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal)] transition-colors hover:border-[var(--color-heritage-red)] hover:text-[var(--color-heritage-red)]"
-            aria-label="Next page"
-          >
-            <span className="hidden sm:inline">Next</span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="inline-flex cursor-not-allowed items-center gap-1 border border-[var(--color-border)] bg-[var(--color-ivory-muted)] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-charcoal-muted)] opacity-50"
-          >
-            <span className="hidden sm:inline">Next</span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
+            </li>
+          )
         )}
-      </div>
+        {currentPage < totalPages && (
+          <li>
+            <Link href={href(currentPage + 1)} rel="next" className={cn(CELL, "hover:text-red")}>
+              Next
+            </Link>
+          </li>
+        )}
+      </ul>
     </nav>
   );
 }

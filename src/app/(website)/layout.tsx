@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   getActiveProjectCategories,
+  getCategories,
   getPublishedNavigationPages,
   getSiteSettings,
 } from "@/sanity/queries";
@@ -18,31 +19,30 @@ export default async function WebsiteLayout({
 }: {
   children: ReactNode;
 }) {
-  const [settings, activeWorkCategories, navPages] = await Promise.all([
-    getSiteSettings(),
-    getActiveProjectCategories(),
-    getPublishedNavigationPages(),
-  ]);
+  const [settings, activeWorkCategories, navPages, categories] =
+    await Promise.all([
+      getSiteSettings(),
+      getActiveProjectCategories(),
+      getPublishedNavigationPages(),
+      getCategories(),
+    ]);
   const hasWork = activeWorkCategories.length > 0;
-  const headerNavItems = buildHeaderNavigation(navPages, hasWork);
-  const footerGroups = buildFooterNavigation(navPages);
-  const orgJsonLd = buildOrganizationJsonLd(settings);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <JsonLd data={orgJsonLd} />
+      <JsonLd data={buildOrganizationJsonLd(settings)} />
       <Header
         settings={settings}
-        hasWork={hasWork}
-        navItems={headerNavItems}
+        navItems={buildHeaderNavigation(navPages, hasWork)}
       />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <Footer
         settings={settings}
         hasWork={hasWork}
-        footerGroups={footerGroups}
+        categories={categories.filter((category) => category.articleCount)}
+        footerGroups={buildFooterNavigation(navPages)}
       />
     </div>
   );
