@@ -1,3 +1,4 @@
+import type { SocialLinksData } from "@/types/global";
 import type { ProjectCategory } from "@/types/project";
 
 export const SITE_URL =
@@ -8,6 +9,14 @@ export const SITE_NAME = "Newa Pasa";
 export const SITE_TAGLINE = "Documenting Culture. Connecting Generations.";
 export const SITE_DESCRIPTION =
   "An independent cultural media and documentation initiative dedicated to preserving and promoting Newa heritage through research, documentaries, photography, and visual storytelling.";
+
+/** Used only when Site Settings cannot be read from Sanity. */
+export const SOCIAL_LINKS: SocialLinksData = {
+  youtube: "https://www.youtube.com/@newa-pasa",
+  instagram: "https://www.instagram.com/newapasaofficial/",
+  facebook: "https://www.facebook.com/newapasaofficial",
+  tiktok: "https://www.tiktok.com/@newapasaofficial",
+};
 
 export const MAIN_NAV_LINKS = [
   { label: "Home", href: "/" },

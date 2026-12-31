@@ -6,10 +6,11 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
+  SOCIAL_LINKS,
 } from "@/lib/constants";
 import { Container } from "./Container";
 import { NavLink } from "./NavLink";
-import { SocialLinks } from "../shared/SocialLinks";
+import { SocialIcons } from "../shared/SocialIcons";
 
 interface FooterProps {
   settings?: SiteSettings | null;
@@ -63,14 +64,9 @@ export function Footer({
                 {settings.contactEmail}
               </a>
             )}
-            <SocialLinks
-              links={settings?.socialLinks}
-              owner={siteName}
-              className="mt-3"
-            />
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:col-span-6">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:flex sm:flex-wrap sm:justify-between lg:col-span-6">
             {groups.map((group) => (
               <nav key={group.section} aria-label={group.section}>
                 <h2 className="font-sans text-meta tracking-normal text-ink-invert-soft">
@@ -91,6 +87,11 @@ export function Footer({
                 </ul>
               </nav>
             ))}
+            <SocialIcons
+              links={settings ? settings.socialLinks : SOCIAL_LINKS}
+              owner={siteName}
+              title="Follow us"
+            />
           </div>
         </div>
 
