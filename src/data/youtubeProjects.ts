@@ -22,9 +22,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "The Boy Priest of Kwa Baha | Golden Temple, Patan",
-      "metaDescription": "Watch The Boy Priest of Kwa Baha | Golden Temple, Patan (2:07) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditi",
+      "metaDescription": "Watch The Boy Priest of Kwa Baha | Golden Temple, Patan (2:07) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "The Boy Priest of Kwa Baha | Golden Temple, Patan",
-      "ogDescription": "Watch The Boy Priest of Kwa Baha | Golden Temple, Patan (2:07) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditi",
+      "ogDescription": "Watch The Boy Priest of Kwa Baha | Golden Temple, Patan (2:07) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -52,9 +52,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Patan Before Sunrise | Bhajan at Krishna Mandir",
-      "metaDescription": "Watch Patan Before Sunrise | Bhajan at Krishna Mandir (0:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and tradition",
+      "metaDescription": "Watch Patan Before Sunrise | Bhajan at Krishna Mandir (0:57) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Patan Before Sunrise | Bhajan at Krishna Mandir",
-      "ogDescription": "Watch Patan Before Sunrise | Bhajan at Krishna Mandir (0:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and tradition",
+      "ogDescription": "Watch Patan Before Sunrise | Bhajan at Krishna Mandir (0:57) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -82,9 +82,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि",
-      "metaDescription": "Watch येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि (5:34) — Newa cultural heritage documentation by Newa Pasa. ",
+      "metaDescription": "Watch येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि (5:34) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि",
-      "ogDescription": "Watch येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि (5:34) — Newa cultural heritage documentation by Newa Pasa. ",
+      "ogDescription": "Watch येंया पुन्हिया मेय् प्वा खनेगु जात्रा | वीरन्द्र भक्त गजु श्रेष्ठको निमन्त्रणा | मध्यपुर थिमि (5:34) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -112,9 +112,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो",
-      "metaDescription": "Watch 🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो (10:13) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ritua",
+      "metaDescription": "Watch 🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो (10:13) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो",
-      "ogDescription": "Watch 🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो (10:13) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ritua",
+      "ogDescription": "Watch 🔴 LIVE | परम्परागत थिमि भैलः २०८३ | Day 3 | नाश्नानी- नास द्यो (10:13) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -142,9 +142,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ",
-      "metaDescription": "Watch परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ (6:47) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rit",
+      "metaDescription": "Watch परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ (6:47) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ",
-      "ogDescription": "Watch परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ (6:47) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rit",
+      "ogDescription": "Watch परम्परागत थिमि भैलः २०८३ | Day 1 Highlights | आज दोस्रो दिन हुँदैछ (6:47) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -172,9 +172,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 |",
-      "metaDescription": "Watch Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 | (5:26) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals",
+      "metaDescription": "Watch Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 | (5:26) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 |",
-      "ogDescription": "Watch Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 | (5:26) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals",
+      "ogDescription": "Watch Raw Video of Muh Dhime | Bashuki Naagraaj | Biska Jatra 2083 | (5:26) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -202,9 +202,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या",
-      "metaDescription": "Watch बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या (4:12) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditio",
+      "metaDescription": "Watch बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या (4:12) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या",
-      "ogDescription": "Watch बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या (4:12) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditio",
+      "ogDescription": "Watch बिस्का जात्राका किम्बदन्ती र सांस्कृतिक व्याख्या (4:12) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -232,9 +232,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi",
-      "metaDescription": "Watch Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi (7:02) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, r",
+      "metaDescription": "Watch Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi (7:02) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi",
-      "ogDescription": "Watch Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi (7:02) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, r",
+      "ogDescription": "Watch Pulu Kisi Nāch: Living the Lawanya Desh Narrative in Madhyapur Thimi (7:02) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -262,9 +262,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh",
-      "metaDescription": "Watch Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh (4:48) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and tr",
+      "metaDescription": "Watch Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh (4:48) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh",
-      "ogDescription": "Watch Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh (4:48) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and tr",
+      "ogDescription": "Watch Why We Celebrate Yomari Punhi:  |  Mamaj Cafe Nagadesh (4:48) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -292,9 +292,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway",
-      "metaDescription": "Watch Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway (1:42) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and ",
+      "metaDescription": "Watch Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway (1:42) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway",
-      "ogDescription": "Watch Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway (1:42) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and ",
+      "ogDescription": "Watch Nagadesh Tantric Bhaila Naach Highlights 2082 | Giveaway (1:42) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -322,9 +322,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary",
-      "metaDescription": "Watch Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary (1:20:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa fes",
+      "metaDescription": "Watch Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary (1:20:57) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary",
-      "ogDescription": "Watch Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary (1:20:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa fes",
+      "ogDescription": "Watch Nagadesh Tantric Bhaila Naach 2082 | After 12 Years | Research Documentary (1:20:57) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -352,9 +352,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi",
-      "metaDescription": "Watch Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi (19:01) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ",
+      "metaDescription": "Watch Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi (19:01) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi",
-      "ogDescription": "Watch Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi (19:01) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ",
+      "ogDescription": "Watch Jibro Chedne Jatra on the Occasion of Indra Jatra in Madhyapur Thimi (19:01) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -382,9 +382,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser",
-      "metaDescription": "Watch Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser (2:14) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals",
+      "metaDescription": "Watch Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser (2:14) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser",
-      "ogDescription": "Watch Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser (2:14) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals",
+      "ogDescription": "Watch Twelve Years of Silence: The Return of Nagadesh Tantrik Bhaila | Teaser (2:14) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -412,9 +412,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Thimi Layaku Bhaila 2082 | Chanchal Taal |",
-      "metaDescription": "Watch Thimi Layaku Bhaila 2082 | Chanchal Taal | (3:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditions fro",
+      "metaDescription": "Watch Thimi Layaku Bhaila 2082 | Chanchal Taal | (3:57) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Thimi Layaku Bhaila 2082 | Chanchal Taal |",
-      "ogDescription": "Watch Thimi Layaku Bhaila 2082 | Chanchal Taal | (3:57) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditions fro",
+      "ogDescription": "Watch Thimi Layaku Bhaila 2082 | Chanchal Taal | (3:57) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -442,9 +442,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Thimi Layaku Bhaila 2082 | Practice |",
-      "metaDescription": "Watch Thimi Layaku Bhaila 2082 | Practice | (2:47) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditions from the",
+      "metaDescription": "Watch Thimi Layaku Bhaila 2082 | Practice | (2:47) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Thimi Layaku Bhaila 2082 | Practice |",
-      "ogDescription": "Watch Thimi Layaku Bhaila 2082 | Practice | (2:47) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and traditions from the",
+      "ogDescription": "Watch Thimi Layaku Bhaila 2082 | Practice | (2:47) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -472,9 +472,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End",
-      "metaDescription": "Watch Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End (1:47:46) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festiva",
+      "metaDescription": "Watch Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End (1:47:46) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End",
-      "ogDescription": "Watch Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End (1:47:46) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festiva",
+      "ogDescription": "Watch Nagadesh Tantrik Bhaila Naach 2082 | Full Live Coverage | Start to End (1:47:46) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -502,9 +502,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years",
-      "metaDescription": "Watch Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years (2:40) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, ",
+      "metaDescription": "Watch Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years (2:40) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years",
-      "ogDescription": "Watch Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years (2:40) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, ",
+      "ogDescription": "Watch Nagadesh Historic Bhaila Pyakha Dance Returns After 12 Years (2:40) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -532,9 +532,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition",
-      "metaDescription": "Watch Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition (20:00) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ritual",
+      "metaDescription": "Watch Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition (20:00) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition",
-      "ogDescription": "Watch Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition (20:00) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, ritual",
+      "ogDescription": "Watch Paramparagat Thimi Bhaila | Preserving Thimi’s Dance Tradition (20:00) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -562,9 +562,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments!",
-      "metaDescription": "Watch How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments! (23:31) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festival",
+      "metaDescription": "Watch How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments! (23:31) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments!",
-      "ogDescription": "Watch How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments! (23:31) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festival",
+      "ogDescription": "Watch How We Filmed Biska Jatra 📸 | 1000 Subs Giveaway + Hidden BTS Moments! (23:31) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -592,9 +592,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5",
-      "metaDescription": "Watch Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5 (16:45) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and",
+      "metaDescription": "Watch Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5 (16:45) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5",
-      "ogDescription": "Watch Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5 (16:45) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, and",
+      "ogDescription": "Watch Beyond Biska: The Untold Rituals of Nilbarahi Jatra Ep-5 (16:45) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -622,9 +622,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra",
-      "metaDescription": "Watch Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra (36:00) — Newa cultural heritage documentation by Newa Pasa. Explore Newa fest",
+      "metaDescription": "Watch Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra (36:00) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra",
-      "ogDescription": "Watch Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra (36:00) — Newa cultural heritage documentation by Newa Pasa. Explore Newa fest",
+      "ogDescription": "Watch Bode Biska Jatra Ep.4 | History, Rituals, and Meaning of Jibro Chedne Jatra (36:00) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -652,9 +652,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3",
-      "metaDescription": "Watch Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3 (23:27) — Newa cultural heritage documentation by Newa Pasa. Explore ",
+      "metaDescription": "Watch Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3 (23:27) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3",
-      "ogDescription": "Watch Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3 (23:27) — Newa cultural heritage documentation by Newa Pasa. Explore ",
+      "ogDescription": "Watch Unveiling the Sacred Rituals of Siddhi Ganesh Jatra in Nagadesh | Biska Jatra | EP 3 (23:27) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -682,9 +682,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra",
-      "metaDescription": "Watch Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra (13:25) — Newa cultural heritage documentation by Newa Pasa. Explor",
+      "metaDescription": "Watch Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra (13:25) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra",
-      "ogDescription": "Watch Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra (13:25) — Newa cultural heritage documentation by Newa Pasa. Explor",
+      "ogDescription": "Watch Siddhikali Jatra Ep-2 | Biska Jatra | Untold Stories & Hidden Tradition of Biska Jatra (13:25) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -712,9 +712,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra",
-      "metaDescription": "Watch Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra (36:55) — Newa cultural heritage documentation by New",
+      "metaDescription": "Watch Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra (36:55) — Newa cultural heritage documentation by…",
       "ogTitle": "Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra",
-      "ogDescription": "Watch Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra (36:55) — Newa cultural heritage documentation by New",
+      "ogDescription": "Watch Balkumari Jatra Guthi, Kasa & Sacred Rituals EP-1 | Untold Stories & Hidden Tradition of Biska Jatra (36:55) — Newa cultural heritage documentation by…",
       "noIndex": false,
       "noFollow": false
     },
@@ -742,9 +742,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Inside Biska Jatra | The Living Festival of Thimi (Official Trailer)",
-      "metaDescription": "Watch Inside Biska Jatra | The Living Festival of Thimi (Official Trailer) (3:12) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, r",
+      "metaDescription": "Watch Inside Biska Jatra | The Living Festival of Thimi (Official Trailer) (3:12) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Inside Biska Jatra | The Living Festival of Thimi (Official Trailer)",
-      "ogDescription": "Watch Inside Biska Jatra | The Living Festival of Thimi (Official Trailer) (3:12) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, r",
+      "ogDescription": "Watch Inside Biska Jatra | The Living Festival of Thimi (Official Trailer) (3:12) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -772,9 +772,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi",
-      "metaDescription": "Watch सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi (9:01) — Newa cultural heritage documentation by Newa Pasa. Explore",
+      "metaDescription": "Watch सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi (9:01) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi",
-      "ogDescription": "Watch सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi (9:01) — Newa cultural heritage documentation by Newa Pasa. Explore",
+      "ogDescription": "Watch सिध्दिकाली मू धिमे संक्षिप्त जानकारी ॥ Siddhikali Mu Dhime information ॥MadhyapurThimi (9:01) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -802,9 +802,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi |",
-      "metaDescription": "Watch Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi | (1:51) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, ",
+      "metaDescription": "Watch Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi | (1:51) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi |",
-      "ogDescription": "Watch Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi | (1:51) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festivals, rituals, ",
+      "ogDescription": "Watch Paramparagat Thimi Bhaila | Bhaila Pyakha | MadhyapurThimi | (1:51) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -832,9 +832,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh |",
-      "metaDescription": "Watch Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh | (12:01) — Newa cultural heritage documentation by Newa Pasa. E",
+      "metaDescription": "Watch Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh | (12:01) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh |",
-      "ogDescription": "Watch Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh | (12:01) — Newa cultural heritage documentation by Newa Pasa. E",
+      "ogDescription": "Watch Generations in Rhythm: Mahakali Naach and the Jyapu Family | Mahakali Naach 2081 Nagadesh | (12:01) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -862,9 +862,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya |",
-      "metaDescription": "Watch The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya | (14:51) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festi",
+      "metaDescription": "Watch The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya | (14:51) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya |",
-      "ogDescription": "Watch The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya | (14:51) — Newa cultural heritage documentation by Newa Pasa. Explore Newa festi",
+      "ogDescription": "Watch The Dance of the Goddess: Mahakali Naach Explained | Ram Krishna Baidhya | (14:51) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },
@@ -892,9 +892,9 @@ export const YOUTUBE_PROJECTS: Project[] = [
     "status": "published",
     "seo": {
       "metaTitle": "The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju |",
-      "metaDescription": "Watch The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju | (13:51) — Newa cultural heritage documentation by Newa Pasa. Explore",
+      "metaDescription": "Watch The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju | (13:51) — Newa cultural heritage documentation by Newa Pasa.",
       "ogTitle": "The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju |",
-      "ogDescription": "Watch The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju | (13:51) — Newa cultural heritage documentation by Newa Pasa. Explore",
+      "ogDescription": "Watch The Dance of the Goddess: Mahakali Naach Traditions in Nagadesh | Dil Bahadur Ghaju | (13:51) — Newa cultural heritage documentation by Newa Pasa.",
       "noIndex": false,
       "noFollow": false
     },

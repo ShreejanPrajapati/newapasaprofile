@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getArticles, getCategories, getTags } from "@/sanity/queries";
+import {
+  getArticles,
+  getCategories,
+  getSiteSettings,
+  getTags,
+} from "@/sanity/queries";
 import { ARTICLE_CATEGORIES, ARTICLES_PER_PAGE } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
 import {
@@ -45,7 +50,7 @@ export async function generateMetadata({
     pathname: `/articles/category/${slug}`,
     seo: category.seo,
     isIndexable: category.articleCount ? category.isIndexable : false,
-    fallbackImage: category.image,
+    fallbackImage: category.image || (await getSiteSettings())?.defaultOgImage,
     page: parsePageParam((await searchParams).page),
   });
 }

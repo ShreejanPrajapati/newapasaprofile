@@ -64,6 +64,14 @@ export function getYouTubeThumbnailUrl(
 }
 
 /** First value of a query parameter, trimmed; `?q=a&q=b` arrives as an array. */
+/** Shortens text at a word boundary, for search and social descriptions. */
+export function truncateText(text: string, maxLength = 160): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLength) return clean;
+  const cut = clean.slice(0, maxLength);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s.,;:|(–—-]+$/, "")}…`;
+}
+
 export function getParam(value?: string | string[]): string | undefined {
   return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   getCustomPageBySlug,
   getPublishedSlugsForSitemap,
+  getSiteSettings,
 } from "@/sanity/queries";
 import { isReservedPageSlug } from "@/lib/navigation";
 import { buildMetadata } from "@/lib/metadata";
@@ -41,7 +42,8 @@ export async function generateMetadata({
     description: page.subtitle,
     pathname: `/${page.slug}`,
     seo: page.seo,
-    fallbackImage: page.coverImage,
+    fallbackImage:
+      page.coverImage || (await getSiteSettings())?.defaultOgImage,
   });
 }
 

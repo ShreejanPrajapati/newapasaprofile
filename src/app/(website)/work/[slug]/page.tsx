@@ -14,6 +14,7 @@ import {
   formatDate,
   formatDuration,
   formatTitle,
+  getYouTubeThumbnailUrl,
   textLang,
 } from "@/lib/utils";
 import { getBlockText } from "@/lib/headings";
@@ -42,12 +43,21 @@ export async function generateMetadata({
   const project = await getProjectBySlug(decodeSlug((await params).slug));
   if (!project) return { title: "Page not found" };
 
+  const thumbnail = getYouTubeThumbnailUrl(project.youtubeUrl);
+
   return buildMetadata({
     title: project.title,
     description: project.summary,
     pathname: `/work/${project.slug}`,
     seo: project.seo,
-    fallbackImage: project.coverImage,
+    fallbackImage:
+      project.coverImage ||
+      (thumbnail
+        ? {
+            asset: { _id: "youtube-thumbnail", url: thumbnail },
+            alt: project.title,
+          }
+        : undefined),
   });
 }
 

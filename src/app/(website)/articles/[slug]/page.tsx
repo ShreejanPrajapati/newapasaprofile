@@ -5,6 +5,7 @@ import {
   getArticleBySlug,
   getPublishedSlugsForSitemap,
   getRelatedArticles,
+  getSiteSettings,
 } from "@/sanity/queries";
 import { SITE_URL } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
@@ -50,7 +51,8 @@ export async function generateMetadata({
     description: article.excerpt,
     pathname: `/articles/${article.slug}`,
     seo: article.seo,
-    fallbackImage: article.coverImage,
+    fallbackImage:
+      article.coverImage || (await getSiteSettings())?.defaultOgImage,
     type: "article",
     publishedTime: article.publishedAt || article._createdAt,
     modifiedTime: article.updatedAt || article._updatedAt,

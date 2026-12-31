@@ -3,6 +3,7 @@ import type { SanityImage, SeoFields } from "@/types/sanity";
 import { getImageUrl } from "@/sanity/image";
 import { buildPageHref } from "./pagination";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./constants";
+import { truncateText } from "./utils";
 
 interface BuildMetadataParams {
   title: string;
@@ -51,7 +52,7 @@ export function buildMetadata({
   const baseTitle = seo?.metaTitle || title || SITE_NAME;
   const effectiveTitle = page > 1 ? `${baseTitle} | Page ${page}` : baseTitle;
   const effectiveDescription =
-    seo?.metaDescription || description || SITE_DESCRIPTION;
+    seo?.metaDescription || truncateText(description || SITE_DESCRIPTION);
 
   const ogTitle = seo?.ogTitle || effectiveTitle;
   const ogDescription = seo?.ogDescription || effectiveDescription;
@@ -60,6 +61,9 @@ export function buildMetadata({
   const ogImageUrl = ogImageSource
     ? getImageUrl(ogImageSource, { width: 1200, height: 630 })
     : undefined;
+
+  // Only Sanity resizes to the requested size; YouTube stills keep their own.
+  const isResized = ogImageUrl?.startsWith("https://cdn.sanity.io/");
 
   const twitterImageSource = seo?.twitterImage || ogImageSource;
   const twitterImageUrl = twitterImageSource
@@ -115,8 +119,7 @@ export function buildMetadata({
             images: [
               {
                 url: ogImageUrl,
-                width: 1200,
-                height: 630,
+                ...(isResized ? { width: 1200, height: 630 } : {}),
                 alt: ogImageSource?.alt || ogTitle,
               },
             ],

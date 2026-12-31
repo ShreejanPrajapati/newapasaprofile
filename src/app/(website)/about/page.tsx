@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { STILLS } from "@/data/stills";
-import { getAboutPage, getPaginatedTeamMembers } from "@/sanity/queries";
+import {
+  getAboutPage,
+  getPaginatedTeamMembers,
+  getSiteSettings,
+} from "@/sanity/queries";
 import { buildMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd, parseStructuredData } from "@/lib/seo";
 import { Container } from "@/components/layout/Container";
@@ -12,7 +16,10 @@ import { TeamGrid } from "@/components/team/TeamGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const about = await getAboutPage();
+  const [about, settings] = await Promise.all([
+    getAboutPage(),
+    getSiteSettings(),
+  ]);
   return buildMetadata({
     title: about?.heroTitle || "About Newa Pasa",
     description:
@@ -21,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pathname: "/about",
     seo: about?.seo,
     isIndexable: about?.isIndexable,
+    fallbackImage: settings?.defaultOgImage,
   });
 }
 

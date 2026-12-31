@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   return buildMetadata({
     title: `${collab.projectTitle} | ${collab.partnerName}`,
-    description: collab.description?.slice(0, 160),
+    description: collab.description,
     pathname: `/collaborations/${encodeURIComponent(collab.slug || collab._id)}`,
     seo: collab.seo,
     isIndexable: collab.isIndexable,
