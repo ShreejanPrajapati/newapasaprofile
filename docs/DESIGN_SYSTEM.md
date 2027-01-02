@@ -88,14 +88,22 @@ Put `on-dark` on any dark or picture section so focus rings turn light.
 
 ## Motion
 
-CSS only, no library.
+CSS only, no library. The one script is the pause button in `Lamplight`.
 
 | Motion | Where |
 |---|---|
 | 250 ms colour change | Links, buttons, navigation, card borders |
-| Picture scales to 1.02 | Cards and tiles, on hover |
+| Picture scales to 1.04 | Cards and tiles, on hover |
 | Part-fade, 400 ms | New page (`template.tsx`) |
 | Fade and 16 px rise, tied to scroll | `.reveal`, on sections below the first screen |
+| Flame light and sparks, continuous with a pause button | Homepage hero (`Lamplight`), only with the built-in flame still |
+| Words rise, picture eases back, once | Homepage hero |
+| Picture leaves slower than the page | `.banner-photo`: hero and `PageHeader` with a still |
+| Cards arrive one after another | `.stagger` around `.reveal` cards |
+| Picture comes to rest at its size | `.card-image` inside `.reveal` |
+| Picture opens from the middle | `.unveil`: introduction and article pictures |
+| Reading progress line | Article pages (`.read-track`, `.read-progress`) |
+| Menu items follow one another | Phone menu (`.menu-cascade`) |
 | Header rule appears, logo settles | First 80 px of scroll |
 
 Scroll-driven effects sit behind `@supports`; other browsers show the finished page. `prefers-reduced-motion` turns all of it off. Never put `.reveal` on content visible at load, even partly.

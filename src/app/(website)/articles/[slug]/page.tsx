@@ -94,7 +94,8 @@ export default async function ArticleDetailPage({
       <JsonLd data={buildArticleJsonLd(article)} />
       {customJsonLd && <JsonLd data={customJsonLd} />}
 
-      <article>
+      <article className="read-track">
+        <div aria-hidden="true" className="read-progress" />
         <Container className="pb-section pt-8">
           <Breadcrumbs items={breadcrumbs} />
           <header

@@ -36,7 +36,9 @@ export function PageHeader({ title, intro, still }: PageHeaderProps) {
 
   return (
     <header className="on-dark relative isolate flex min-h-80 items-end overflow-hidden bg-timber text-ink-invert sm:min-h-[27rem]">
-      <StillImage still={still} sizes="100vw" priority className="-z-20" />
+      <div className="banner-photo absolute inset-0 -z-20">
+        <StillImage still={still} sizes="100vw" priority />
+      </div>
       <div className="photo-shade absolute inset-0 -z-10" />
       <Container className="pb-10 pt-24 sm:pb-14">{text}</Container>
     </header>

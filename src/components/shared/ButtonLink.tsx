@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export const BUTTON_BASE =
-  "inline-flex min-h-12 items-center justify-center rounded-control px-6 py-2.5 text-center text-base font-medium leading-tight transition-colors";
+  "inline-flex min-h-12 items-center justify-center rounded-control px-6 py-2.5 text-center text-base font-medium leading-tight transition-[color,background-color,border-color,scale] active:scale-[0.97]";
 
 const VARIANTS = {
   primary: "bg-brick text-paper hover:bg-brick-dark",

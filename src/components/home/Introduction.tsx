@@ -30,7 +30,7 @@ export function Introduction({ data }: { data?: HomepageData | null }) {
               fallbackAlt=""
               width={1200}
               sizes="(min-width: 82rem) 584px, (min-width: 64rem) 46vw, 92vw"
-              className="h-auto w-full rounded-card"
+              className="unveil h-auto w-full rounded-card"
             />
             <Caption image={data?.heroImage} />
           </figure>

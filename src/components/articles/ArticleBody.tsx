@@ -56,7 +56,7 @@ function createComponents(headingIds: Map<string, string>): PortableTextComponen
               fallbackAlt=""
               width={1400}
               sizes="(min-width: 48rem) 680px, 92vw"
-              className="h-auto max-h-[85vh] w-full object-contain object-left"
+              className="unveil h-auto max-h-[85vh] w-full object-contain object-left"
             />
             <Caption
               image={image}

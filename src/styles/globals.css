@@ -155,6 +155,42 @@
     );
   }
 
+  /* Light from the flame in the homepage still. Moves in "Motion" below. */
+  .lamp-glow {
+    position: absolute;
+    left: 32%;
+    top: 42%;
+    width: 44rem;
+    height: 44rem;
+    margin: -22rem 0 0 -22rem;
+    background-image: radial-gradient(
+      closest-side,
+      rgb(255 150 60 / 0.3),
+      rgb(255 120 40 / 0.1) 55%,
+      transparent
+    );
+  }
+  .lamp-glow-wide {
+    left: 52%;
+    width: 64rem;
+    margin-left: -32rem;
+    background-image: radial-gradient(
+      closest-side,
+      rgb(255 140 60 / 0.16),
+      transparent
+    );
+  }
+  .lamp-spark {
+    display: none;
+    position: absolute;
+    top: 52%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: #ffc27a;
+    box-shadow: 0 0 8px 2px rgb(255 140 50 / 0.55);
+  }
+
   /* Inline text links that keep a 24px target. */
   .link {
     display: inline-block;
@@ -184,7 +220,7 @@
   }
   @media (hover: hover) {
     .group:hover .card-image {
-      transform: scale(1.02);
+      transform: scale(1.04);
     }
   }
 
@@ -287,16 +323,231 @@
     }
   }
 
+  /* The homepage picture eases back while its words rise into place. */
+  .banner-settle {
+    animation: banner-settle 1800ms var(--ease-gentle);
+  }
+  @keyframes banner-settle {
+    from {
+      transform: scale(1.07);
+    }
+  }
+  /* Movement only: text that starts invisible would count as a slower page. */
+  .hero-rise > * {
+    animation: hero-rise 800ms var(--ease-gentle) backwards;
+  }
+  .hero-rise > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .hero-rise > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .hero-rise > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  @keyframes hero-rise {
+    from {
+      transform: translateY(1.75rem);
+    }
+  }
+
+  .menu-cascade > li {
+    animation: menu-item 350ms var(--ease-gentle) backwards;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+  .menu-cascade > :nth-child(2) { --i: 1; }
+  .menu-cascade > :nth-child(3) { --i: 2; }
+  .menu-cascade > :nth-child(4) { --i: 3; }
+  .menu-cascade > :nth-child(5) { --i: 4; }
+  .menu-cascade > :nth-child(n + 6) { --i: 5; }
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  /*
+   * Flame light. The two glows have different lengths, so together they do not
+   * visibly repeat. Changes are slow and small: nothing flashes.
+   */
+  .lamp-glow {
+    animation: lamp-flicker 5.3s ease-in-out infinite;
+  }
+  .lamp-glow-wide {
+    animation: lamp-breathe 8.9s ease-in-out infinite;
+  }
+  .lamp-spark {
+    display: block;
+    animation: lamp-spark 9s linear infinite;
+  }
+  .lamplight[data-still] > * {
+    animation-play-state: paused;
+  }
+  @keyframes lamp-flicker {
+    0%,
+    100% {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    18% {
+      opacity: 1;
+      transform: scale(1.05, 1.08);
+    }
+    34% {
+      opacity: 0.62;
+      transform: scale(0.98);
+    }
+    52% {
+      opacity: 0.92;
+      transform: scale(1.03, 1.05);
+    }
+    71% {
+      opacity: 0.55;
+      transform: scale(0.97);
+    }
+    86% {
+      opacity: 0.85;
+      transform: scale(1.02);
+    }
+  }
+  @keyframes lamp-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    45% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.65;
+    }
+  }
+  @keyframes lamp-spark {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    12% {
+      opacity: 0.9;
+    }
+    60% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--drift), -22rem);
+    }
+  }
+
   @supports (animation-timeline: view()) {
+    /* Banner pictures leave more slowly than the page. */
+    .banner-photo {
+      animation: banner-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 50rem;
+    }
+    .banner-photo.banner-settle {
+      animation:
+        banner-settle 1800ms var(--ease-gentle),
+        banner-drift linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 50rem;
+    }
+    @keyframes banner-drift {
+      to {
+        translate: 0 9rem;
+      }
+    }
+
     .reveal {
+      --late: 0rem;
+      view-timeline: --card block;
       animation: reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0 entry 7rem;
+      animation-range: entry var(--late) entry calc(7rem + var(--late));
+    }
+    /* Cards side by side arrive one after another, left to right. */
+    @media (min-width: 40rem) and (max-width: 63.99rem) {
+      .stagger > .reveal:nth-child(2n) {
+        --late: 2.5rem;
+      }
+    }
+    @media (min-width: 64rem) {
+      .stagger > .reveal:nth-child(3n + 2) {
+        --late: 2.5rem;
+      }
+      .stagger > .reveal:nth-child(3n) {
+        --late: 5rem;
+      }
     }
     @keyframes reveal {
       from {
         opacity: 0;
         transform: translateY(1rem);
+      }
+    }
+
+    /*
+     * Pictures in cards come to rest as they arrive. Filled backwards only, so
+     * the hover movement takes over afterwards. The card hides its overflow,
+     * which makes it a scroller, so view() here would follow the card itself.
+     */
+    .reveal .card-image {
+      animation: picture-settle linear backwards;
+      animation-timeline: --card;
+      animation-range: entry 0 entry 20rem;
+    }
+    @keyframes picture-settle {
+      from {
+        transform: scale(1.12);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    /* A single picture opens from the middle, like a pair of shutters. */
+    .unveil {
+      animation: unveil linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0 entry 16rem;
+    }
+    @keyframes unveil {
+      from {
+        clip-path: inset(0 16%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+
+    /* Reading progress along the lower edge of the header. */
+    .read-track {
+      view-timeline: --article block;
+    }
+    .read-progress {
+      position: fixed;
+      inset: 4.5rem 0 auto;
+      z-index: 41;
+      height: 3px;
+      background-color: var(--color-brick);
+      transform-origin: 0 50%;
+      animation: read-progress linear both;
+      animation-timeline: --article;
+      animation-range: contain;
+    }
+    @media (min-width: 64rem) {
+      .read-progress {
+        top: 5rem;
+      }
+    }
+    @keyframes read-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
       }
     }
 

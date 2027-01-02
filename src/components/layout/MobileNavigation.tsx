@@ -70,7 +70,7 @@ export function MobileNavigation({ items }: { items: HeaderNavItem[] }) {
         hidden={!open}
         className="animate-open absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper px-5 pb-12 pt-4 sm:px-8"
       >
-        <ul>
+        <ul className="menu-cascade">
           {items.map((item) => (
             <li key={item.id} className="border-b border-line">
               <NavLink

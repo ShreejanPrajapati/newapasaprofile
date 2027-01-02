@@ -96,7 +96,7 @@ export function Interests({ projects, categories }: InterestsProps) {
           title="Discover by interest"
           description="Choose a festival, a dance, or a dish, and start from there."
         />
-        <ul className="mt-10 grid gap-3 min-[22rem]:grid-cols-2 sm:gap-4 lg:auto-rows-[15rem] lg:grid-cols-12">
+        <ul className="stagger mt-10 grid gap-3 min-[22rem]:grid-cols-2 sm:gap-4 lg:auto-rows-[15rem] lg:grid-cols-12">
           {interests.map((interest, index) => (
             <li
               key={interest.href}
